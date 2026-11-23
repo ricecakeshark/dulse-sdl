@@ -1,6 +1,7 @@
 module dulse_sdl.graphics.resource.buffer.transfer_buffer;
 
 import sdl.gpu;
+import dulse.core.meta;
 import dulse.graphics.resource;
 import dulse_sdl.graphics.core;
 import dulse_sdl.graphics.desc;
@@ -148,6 +149,28 @@ class GpuBufferTransferBuffer : GpuTransferBuffer!(GpuBufferTransferBuffer)
 		this.create_by_size(cast(uint) size);
 		return this;
 	}
+	/// Type[] -> length,(12-byte padding),array
+	/// the function is temporal implement.
+	typeof(this) set_array(Type)(
+		Type[] array_data
+	)
+	in (this.transfer_ptr !is null)
+	in (Type.sizeof * array_data.length <= this._size)
+	{
+		uint _count;
+		_count = cast(uint)array_data.length;
+		memcpy(
+			transfer_ptr,
+			&_count,
+			4,
+		);
+		memcpy(
+			transfer_ptr + 16,
+			array_data.ptr,
+			Type.sizeof * array_data.length,
+		);
+		return this;
+	}
 
 	typeof(this) set(Type)(Type[] data, in size_t write_offset)
 	in (this !is null)
@@ -201,6 +224,20 @@ GpuBufferTransferBuffer prepare(G : GfxGeometry!(V, I), V, I)(
 		.map(cycle)
 		.set(geometry.vertices, geometry.offset_vertex)
 		.set(geometry.indices, geometry.offset_index)
+		.unmap();
+	return buffer;
+}
+
+GpuBufferTransferBuffer prepare(M : GfxMesh!(V, I), V, I)(
+	GpuBufferTransferBuffer buffer,
+	M mesh, bool cycle = false,
+)
+{
+	buffer
+		.create_by_size(cast(uint) mesh.size)
+		.map(cycle)
+		.set(mesh.vertices!M(), mesh.offset_vertex)
+		.set(mesh.indices!M(), mesh.offset_index)
 		.unmap();
 	return buffer;
 }

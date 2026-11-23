@@ -110,7 +110,7 @@ struct GpuComputePass
 	// bind Storage Buffer
 	ref typeof(this) bind(
 		in uint first_slot,
-		in GpuStorageBuffer[] storage_buffer_list,
+		in GpuStorageBuffer[] storage_buffer_list...
 	)
 	in (this.handle !is null)
 	{
