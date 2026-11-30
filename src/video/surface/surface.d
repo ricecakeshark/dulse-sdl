@@ -112,18 +112,18 @@ class Surface
 		return this;
 	}
 
-	int[4] opIndex(in size_t x, in size_t y)
+	int[4] opIndex(in size_t x, in size_t y) @trusted
 	in (this.surface_handle !is null)
-	in (x <= this.width)
-	in (y <= this.height)
 	{
+		enforce(x < this.width);
+		enforce(y < this.height);
 		int[4] temp;
-		ubyte[] data;
-		data = cast(ubyte[])(this.data_ptr[0 .. width * height * 4]);
-		temp[0] = data[y * pitch + x * 4];
-		temp[1] = data[y * pitch + x * 4 + 1];
-		temp[2] = data[y * pitch + x * 4 + 2];
-		temp[3] = data[y * pitch + x * 4 + 3];
+		const size_t offset = y * pitch + x * 4;
+		const ubyte[] data = (cast(const(ubyte)*) this.data_ptr)[0 .. cast(size_t)(pitch * height)];
+		temp[0] = data[offset];
+		temp[1] = data[offset + 1];
+		temp[2] = data[offset + 2];
+		temp[3] = data[offset + 3];
 		return temp;
 	}
 

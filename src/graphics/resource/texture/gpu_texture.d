@@ -21,7 +21,7 @@ class GpuTexture : GpuAbstractTexture
 		return;
 	}
 
-	typeof(this) create(in GpuTextureCreateInfo create_info)
+	typeof(this) create(in GpuTextureCreateInfo create_info) @trusted
 	in
 	{
 		assert(create_info.width >= 1);

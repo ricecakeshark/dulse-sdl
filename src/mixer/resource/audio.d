@@ -41,9 +41,7 @@ class Audio
 
 	@property AudioSpec format()
 	{
-		scope SDL_AudioSpec spec;
-		MIX_GetAudioFormat(this._handle, &spec);
-		return audio_spec(spec);
+		return this._format;
 	}
 
 	@property long duration()
@@ -88,10 +86,10 @@ class Audio
 	}
 
 protected:
-	@property SDL_AudioSpec _format()
+	@property AudioSpec _format() @trusted
 	{
-		scope SDL_AudioSpec spec;
+		SDL_AudioSpec spec;
 		MIX_GetAudioFormat(this._handle, &spec);
-		return spec;
+		return cast(AudioSpec) spec;
 	}
 }

@@ -82,7 +82,7 @@ public:
 	in (this.handle !is null)
 	{
 		SDL_SubmitGPUCommandBuffer(this.command_buffer_handle)
-		.expect_sdl();
+			.expect_sdl();
 		this.command_buffer_handle = null;
 		return this;
 	}
@@ -204,7 +204,7 @@ public:
 	}
 	// blit texture. (no need beginned ~~~_pass)
 	alias blit = blit_texture;
-	typeof(this) blit_texture(in GpuBlitInfo info)
+	typeof(this) blit_texture(in GpuBlitInfo info) @trusted
 	in (this.handle !is null)
 	{
 		SDL_BlitGPUTexture(this.handle, cast(SDL_GPUBlitInfo*)&info);

@@ -34,7 +34,7 @@ abstract class AbstractText
 	}
 
 	// text color
-	typeof(this) get(out ColorF color)
+	typeof(this) get(out ColorF color) @trusted
 	{
 		TTF_GetTextColorFloat(
 			this.text_handle, &(color.red), &(color.green), &(color.blue), &(color.alpha)
@@ -42,7 +42,7 @@ abstract class AbstractText
 		return this;
 	}
 
-	typeof(this) get(out ColorU color)
+	typeof(this) get(out ColorU color) @trusted
 	{
 		TTF_GetTextColor(
 			this.text_handle, &(color.red), &(color.green), &(color.blue), &(color.alpha)
@@ -82,7 +82,7 @@ abstract class AbstractText
 		return this;
 	}
 	// text position
-	typeof(this) get_pos(out int[2] pos)
+	typeof(this) get_pos(out int[2] pos) @trusted
 	in (this.text_handle !is null)
 	{
 		TTF_GetTextPosition(
@@ -100,7 +100,7 @@ abstract class AbstractText
 		return this;
 	}
 	// text size
-	typeof(this) get_size(out int w, out int h)
+	typeof(this) get_size(out int w, out int h) @trusted
 	{
 		TTF_GetTextSize(this.text_handle, &w, &h)
 			.catch_sdl_error();

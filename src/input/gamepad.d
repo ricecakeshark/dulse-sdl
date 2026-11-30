@@ -22,7 +22,7 @@ struct Gamepad
 		return this._handle !is null;
 	}
 
-	ref typeof(this) open(SDL_JoystickID id)
+	ref typeof(this) open(SDL_JoystickID id) return
 	{
 		this._handle = SDL_OpenGamepad(id);
 		enforce(this._handle !is null);
@@ -30,19 +30,19 @@ struct Gamepad
 		return this;
 	}
 
-	ref typeof(this) close()
+	ref typeof(this) close() return
 	{
 		SDL_CloseGamepad(this._handle);
 		return this;
 	}
 
-	ref typeof(this) process()
+	ref typeof(this) process() return
 	{
 		this.update();
 		return this;
 	}
 
-	protected ref typeof(this) update() nothrow @nogc @trusted
+	protected ref typeof(this) update() return nothrow @nogc @trusted
 	{
 		scope GamepadState temp_state;
 		if (!this.opened)
@@ -86,7 +86,7 @@ struct Gamepad
 		return this;
 	}
 
-	ref typeof(this) apply(in Event[] event_list...) pure nothrow
+	ref typeof(this) apply(in Event[] event_list...) return pure nothrow
 	{
 		if (!this.opened)
 		{

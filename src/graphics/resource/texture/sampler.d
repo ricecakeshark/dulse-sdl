@@ -32,7 +32,7 @@ class GpuSampler : GpuResource!(GpuSampler)
 		return (this.sampler_handle !is null);
 	}
 
-	typeof(this) create(in GpuSamplerCreateInfo create_info)
+	typeof(this) create(in GpuSamplerCreateInfo create_info) @trusted
 	in (this.device !is null)
 	{
 		this.sampler_handle = SDL_CreateGPUSampler(

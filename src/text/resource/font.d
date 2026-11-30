@@ -35,13 +35,13 @@ class TextFont
 	string style_name()
 	in (this.font_handle !is null)
 	{
-		return cast(string) TTF_GetFontStyleName(this.font_handle).fromStringz();
+		return TTF_GetFontStyleName(this.font_handle).fromStringz().idup;
 	}
 
 	string family_name()
 	in (this.font_handle !is null)
 	{
-		return cast(string) TTF_GetFontFamilyName(this.font_handle).fromStringz();
+		return TTF_GetFontFamilyName(this.font_handle).fromStringz().idup;
 	}
 
 	// font wrap align
@@ -111,10 +111,13 @@ class TextFont
 		return this;
 	}
 	// string size
-	typeof(this) get_string_size(in string text, out int w, out int h)
+	typeof(this) get_string_size(string text, out int w, out int h) @trusted
 	{
-		TTF_GetStringSize(this.font_handle, toStringz(text), text.length, &w, &h)
-			.catch_sdl_error();
+		enforce(text.length > 0);
+		TTF_GetStringSize(
+			this.font_handle,
+			&text[0], text.length, &w, &h
+		).catch_sdl_error();
 		return this;
 	}
 

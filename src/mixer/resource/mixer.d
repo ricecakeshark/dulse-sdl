@@ -49,7 +49,7 @@ class Mixer
 		return gain;
 	}
 
-	@property AudioSpec format()
+	@property AudioSpec format() @trusted
 	{
 		scope SDL_AudioSpec spec;
 		enforce(this.is_valid, "handle is null");
@@ -103,7 +103,7 @@ class Mixer
 	typeof(this) stop(long fade_out_ms)
 	{
 		enforce(this.is_valid, "handle is null");
-		MIX_StopAllTracks(this._handle,fade_out_ms,)
+		MIX_StopAllTracks(this._handle, fade_out_ms,)
 			.expect_sdl("failed to stop all tracks");
 		return this;
 	}
@@ -143,7 +143,7 @@ class Mixer
 	//available_format
 
 protected:
-	@property SDL_AudioSpec _format()
+	@property SDL_AudioSpec _format() @trusted
 	{
 		scope SDL_AudioSpec spec;
 		enforce(this.is_valid, "handle is null");

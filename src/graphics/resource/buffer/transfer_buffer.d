@@ -41,7 +41,7 @@ class GpuTransferBuffer(Derived) : GpuResource!(GpuTransferBuffer)
 		return this._size;
 	}
 
-	Derived create_by_info(const ref GpuTransferBufferCreateInfo create_info)
+	Derived create_by_info(const ref GpuTransferBufferCreateInfo create_info) @trusted
 	{
 		this._size = create_info.size;
 		this.buffer_handle = SDL_CreateGPUTransferBuffer(
@@ -51,7 +51,7 @@ class GpuTransferBuffer(Derived) : GpuResource!(GpuTransferBuffer)
 		return cast(Derived) this;
 	}
 
-	Derived create_by_size(in uint size)
+	Derived create_by_size(in uint size) @trusted
 	{
 		this._size = size;
 		SDL_GPUTransferBufferCreateInfo create_info = {
@@ -158,7 +158,7 @@ class GpuBufferTransferBuffer : GpuTransferBuffer!(GpuBufferTransferBuffer)
 	in (Type.sizeof * array_data.length <= this._size)
 	{
 		uint _count;
-		_count = cast(uint)array_data.length;
+		_count = cast(uint) array_data.length;
 		memcpy(
 			transfer_ptr,
 			&_count,

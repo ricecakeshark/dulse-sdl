@@ -21,7 +21,7 @@ class GpuGraphicsPipeline : GpuResource!(GpuGraphicsPipeline)
 		return this.pipeline_handle;
 	}
 
-	typeof(this) create(in GpuGraphicsPipelineCreateInfo create_info)
+	typeof(this) create(in GpuGraphicsPipelineCreateInfo create_info) @trusted
 	{
 		this.pipeline_handle = SDL_CreateGPUGraphicsPipeline(
 			this.device.handle,

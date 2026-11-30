@@ -220,11 +220,15 @@ struct GpuComputePipelineCreateInfo
 
 	SDL_PropertiesID props;
 
-	this(ShaderFile shader_file) pure nothrow @nogc
+	this(ShaderFile shader_file) pure nothrow @nogc 
 	{
 		this.code_size = shader_file.code.length;
-		this.code = cast(const(ubyte)*) shader_file.code;
-		this.entrypoint = shader_file.entry_point.ptr;
+		this.code =
+		 (shader_file.code.length > 0)
+		  ? &shader_file.code[0] : null;
+		this.entrypoint =
+		 (shader_file.entry_point.length) > 0
+		  ? &shader_file.entry_point[0] : null;
 		this.format = cast(GpuShaderFormat) shader_file.frontend_format;
 		return;
 	}
@@ -297,7 +301,7 @@ struct GpuGraphicsPipelineTargetInfo
 	) pure nothrow @nogc
 	in (description_list.length < uint.max)
 	{
-		this.color_target_descriptions = cast(GpuColorTargetDescription*) description_list.ptr;
+		this.color_target_descriptions = cast(GpuColorTargetDescription*) &description_list[0];
 		this.num_color_targets = cast(uint) description_list.length;
 		return;
 	}
@@ -305,10 +309,10 @@ struct GpuGraphicsPipelineTargetInfo
 	this(
 		in GpuColorTargetDescription[] description_list,
 		in GpuTextureFormat depth_stencil_format,
-	) pure nothrow @nogc
+	) pure nothrow @nogc @trusted
 	in (description_list.length < uint.max)
 	{
-		this.color_target_descriptions = cast(GpuColorTargetDescription*) description_list.ptr;
+		this.color_target_descriptions = cast(GpuColorTargetDescription*) &description_list[0];
 		this.num_color_targets = cast(uint) description_list.length;
 		this.depth_stencil_format = depth_stencil_format;
 		this.has_depth_stencil_target = true;
@@ -386,13 +390,13 @@ struct GpuShaderCreateInfo
 	uint num_uniform_buffers;
 
 	this(
-		in ShaderFile shader_file,
+		return scope const ShaderFile shader_file,
 		in GpuShaderArguments shader_args
 	) pure nothrow
 	{
 		import std.string : toStringz;
 
-		this.code = cast(const(ubyte*)) shader_file.code;
+		this.code = cast(const(ubyte*)) &shader_file.code[0];
 		this.code_size = shader_file.code.length;
 		this.entrypoint = cast(const(char*)) toStringz(shader_file.entry_point);
 		this.format = shader_file.frontend_format;
@@ -629,21 +633,21 @@ struct GpuVertexAttribute
 
 struct GpuVertexInputState
 {
-	GpuVertexBufferDescription* vertex_buffer_descriptions;
+	const(GpuVertexBufferDescription)* vertex_buffer_descriptions;
 	uint num_vertex_buffers;
-	GpuVertexAttribute* vertex_attributes;
+	const(GpuVertexAttribute)* vertex_attributes;
 	uint num_vertex_attributes;
 
 	this(
-		in GpuVertexBufferDescription[] description,
-		in GpuVertexAttribute[] attribute
+		return scope const GpuVertexBufferDescription[] description,
+		return scope const GpuVertexAttribute[] attribute
 	) pure nothrow @nogc
 	in (description.length < uint.max)
 	in (attribute.length < uint.max)
 	{
-		this.vertex_buffer_descriptions = cast(GpuVertexBufferDescription*) description;
+		this.vertex_buffer_descriptions =  &description[0];
 		this.num_vertex_buffers = cast(uint) description.length;
-		this.vertex_attributes = cast(GpuVertexAttribute*) attribute;
+		this.vertex_attributes = &attribute[0];
 		this.num_vertex_attributes = cast(uint) attribute.length;
 		return;
 	}

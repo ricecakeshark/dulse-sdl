@@ -56,27 +56,14 @@ public:
 	}
 
 protected:
-	deprecated typeof(this) create_by_info(
-		in GpuBufferCreateInfo create_info,
-	)
-	in (this.device.handle !is null)
-	{
-		this.buffer_handle = SDL_CreateGPUBuffer(
-			this.device.handle, cast(SDL_GPUBufferCreateInfo*)&create_info
-		);
-		enforce(this.buffer_handle !is null);
-		//this._size = create_info.size;
-		return this;
-	}
-
 	typeof(this) create_by_size(
 		in GpuBufferUsageFlags usage_flags,
 		in size_t size,
-	)
+	) @trusted
 	in (this.device.handle !is null)
 	in (size <= uint.max)
 	{
-		scope SDL_GPUBufferCreateInfo buffer_create_info;
+		SDL_GPUBufferCreateInfo buffer_create_info;
 		//this._size = size;
 		buffer_create_info = SDL_GPUBufferCreateInfo(
 			cast(SDL_GPUBufferUsageFlags) usage_flags, cast(uint) size,
@@ -92,9 +79,9 @@ protected:
 		in GpuBufferUsageFlags usage_flags,
 		in size_t count,
 		in size_t stride,
-	)
+	) @trusted
 	{
-		scope GpuBufferCreateInfo buffer_create_info;
+		GpuBufferCreateInfo buffer_create_info;
 		this._count = count;
 		this._stride = stride;
 		buffer_create_info = GpuBufferCreateInfo(

@@ -72,7 +72,7 @@ class Track
 		return MIX_TrackPaused(this._handle);
 	}
 
-	@property Vec3 pos()
+	@property Vec3 pos() @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		scope MIX_Point3D _pos = MIX_Point3D(0.0f, 0.0f, 0.0f);
@@ -81,7 +81,7 @@ class Track
 		return _pos.to_vec3();
 	}
 
-	@property Vec3 pos(Vec3 pos)
+	@property Vec3 pos(Vec3 pos) @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		scope MIX_Point3D _pos = pos.from_vec3();
@@ -158,12 +158,12 @@ class Track
 		return this;
 	}
 
-	typeof(this) tag(in string tag_name, out AudioTag tag)
+	typeof(this) tag(string tag_name, out AudioTag tag)
 	{
 		enforce(this.is_valid, "cannot set tag, the track is not valid");
 		MIX_TagTrack(this._handle, tag_name.toStringz())
 			.expect_sdl("failed to set tag to track");
-		tag = AudioTag(tag_name, this.mixer);
+		tag = AudioTag(tag_name.dup, this.mixer);
 		return this;
 	}
 

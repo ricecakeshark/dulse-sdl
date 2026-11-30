@@ -58,7 +58,7 @@ class GpuFence : GpuResource!(GpuFence)
 		SDL_WaitForGPUFences(
 			this.device.handle,
 			true,
-			[this.fence_handle].ptr,
+			&[this.fence_handle][0],
 			1u,
 		).catch_sdl_error();
 		return this;

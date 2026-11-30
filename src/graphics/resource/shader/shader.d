@@ -35,10 +35,10 @@ abstract class GpuShader(Derived) : GpuResource!(GpuShader)
 		return this.shader_handle;
 	}
 
-	protected Derived create(in GpuShaderCreateInfo shader_create_info)
+	protected Derived create(GpuShaderCreateInfo shader_create_info) @trusted
 	{
 		this.shader_handle = SDL_CreateGPUShader(
-			this.device.handle, cast(SDL_GPUShaderCreateInfo*)&shader_create_info
+			this.device.handle, cast(const(SDL_GPUShaderCreateInfo)*)&shader_create_info
 		);
 		enforce(this.shader_handle !is null, SDL_GetError().fromStringz());
 		return cast(Derived) this;
@@ -163,8 +163,13 @@ struct ShaderFile
 		default:
 			throw new Exception("cannot set shader_stage");
 		}
-		enforce(isFile(shader_uri));
-		code = cast(ubyte[]) read(shader_uri);
+		code = read_shader_binary(shader_uri);
 		return;
+	}
+
+	protected ubyte[] read_shader_binary(string shader_uri) @trusted
+	{
+		enforce(isFile(shader_uri));
+		return cast(ubyte[]) read(shader_uri);
 	}
 }

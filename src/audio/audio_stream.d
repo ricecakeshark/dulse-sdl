@@ -48,11 +48,11 @@ class AudioStream
 		return this.input_format.freq;
 	}
 
-	typeof(this) create(in SdlAudioSpec src_spec, in SdlAudioSpec dst_spec)
+	typeof(this) create(in SdlAudioSpec src_spec, in SdlAudioSpec dst_spec) @trusted
 	{
 		this.audio_stream_handle = SDL_CreateAudioStream(
-			cast(SDL_AudioSpec*)&src_spec,
-			cast(SDL_AudioSpec*)&dst_spec,
+			cast(const SDL_AudioSpec*)&src_spec,
+			cast(const SDL_AudioSpec*)&dst_spec,
 		);
 		enforce(this.audio_stream_handle !is null);
 		this.get_format(input_format, output_format);
@@ -68,7 +68,7 @@ class AudioStream
 	typeof(this) get_format(
 		out SdlAudioSpec src_spec,
 		out SdlAudioSpec dst_spec,
-	)
+	) @trusted
 	{
 		last_result = SDL_GetAudioStreamFormat(
 			this.audio_stream_handle,
@@ -98,13 +98,13 @@ class AudioStream
 		return this;
 	}
 
-	typeof(this) set_format(in SdlAudioSpec src_spec, in SdlAudioSpec dst_spec)
+	typeof(this) set_format(in SdlAudioSpec src_spec, in SdlAudioSpec dst_spec) @trusted
 	in (this.is_valid)
 	{
 		last_result = SDL_SetAudioStreamFormat(
 			this.audio_stream_handle,
-			cast(SDL_AudioSpec*)&src_spec,
-			cast(SDL_AudioSpec*)&dst_spec,
+			cast(const SDL_AudioSpec*)&src_spec,
+			cast(const SDL_AudioSpec*)&dst_spec,
 		);
 		return this;
 	}
@@ -177,7 +177,7 @@ class AudioStream
 		return this;
 	}
 
-	typeof(this) put(in AudioFragment fragment)
+	typeof(this) put(in AudioFragment fragment) @trusted
 	in (this.is_valid)
 	in (fragment.size < int.max)
 	{

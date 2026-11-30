@@ -35,7 +35,7 @@ class GpuDevice
 		return this.device_handle;
 	}
 
-	typeof(this) create(GpuBackend backend_prior = GpuBackend.none)
+	typeof(this) create(GpuBackend backend_prior = GpuBackend.none) @trusted
 	in (this.handle is null)
 	{
 		string backend_selector;
@@ -150,7 +150,7 @@ class GpuDevice
 
 	string[] get_driver_list()
 	{
-		scope string[] driver_list;
+		string[] driver_list;
 		scope const int driver_len = SDL_GetNumGPUDrivers();
 		driver_list.length = driver_len;
 		foreach (const count; 0 .. driver_len)

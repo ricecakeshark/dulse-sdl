@@ -43,7 +43,7 @@ struct GpuRenderPass
 
 	ref typeof(this) begin(
 		in GpuColorTargetInfo[] color_target_info_list,
-	)
+	) return @trusted
 	in (this.command_buffer.is_valid)
 	{
 		this.pass_handle = SDL_BeginGPURenderPass(
@@ -58,7 +58,7 @@ struct GpuRenderPass
 	ref typeof(this) begin(
 		in GpuColorTargetInfo[] color_target_info_list,
 		in GpuDepthStencilTargetInfo depth_stencil_target_info,
-	)
+	) return @trusted
 	in (this.command_buffer.is_valid)
 	{
 		this.pass_handle = SDL_BeginGPURenderPass(
@@ -70,7 +70,7 @@ struct GpuRenderPass
 		return this;
 	}
 
-	ref typeof(this) end()
+	ref typeof(this) end() return
 	{
 		SDL_EndGPURenderPass(this.handle);
 		this.pass_handle = null;
@@ -87,7 +87,7 @@ struct GpuRenderPass
 		return this;
 	}+/
 
-	ref typeof(this) bind(GpuGraphicsPipeline pipeline)
+	ref typeof(this) bind(GpuGraphicsPipeline pipeline) return
 	in (this.handle !is null)
 	in (pipeline !is null, "Pipeline is null")
 	in (pipeline.handle !is null)
@@ -96,7 +96,7 @@ struct GpuRenderPass
 		return this;
 	}
 
-	ref typeof(this) bind(GpuTexture[] texture_list...)
+	ref typeof(this) bind(GpuTexture[] texture_list...) return @trusted
 	{
 		SDL_GPUTexture*[] texture_binding_list;
 		texture_binding_list = texture_list.map!(texture => texture.handle).array();
@@ -109,7 +109,7 @@ struct GpuRenderPass
 		return this;
 	}
 
-	ref typeof(this) bind(in GpuTextureSamplerBinding[] binding_list...)
+	ref typeof(this) bind(in GpuTextureSamplerBinding[] binding_list...) return @trusted
 	in (this.handle !is null)
 	in (binding_list.length >= 1)
 	in (binding_list.length < uint.max)
@@ -123,7 +123,7 @@ struct GpuRenderPass
 		return this;
 	}
 	// bind Vertex Buffer
-	ref typeof(this) bind(GpuVertexBuffer[] vertex_buffer_list, uint first_slot,)
+	ref typeof(this) bind(GpuVertexBuffer[] vertex_buffer_list, uint first_slot,) return @trusted
 	in (this.handle !is null)
 	in (vertex_buffer_list.all!(buffer => buffer !is null))
 	in (vertex_buffer_list.all!(buffer => buffer.handle !is null))
@@ -143,7 +143,7 @@ struct GpuRenderPass
 	// bind Index Buffer
 	ref typeof(this) bind(
 		GpuIndexBuffer index_buffer
-	)
+	) return @trusted
 	in (this.handle !is null)
 	in (index_buffer !is null)
 	in (index_buffer.handle !is null)
@@ -161,15 +161,16 @@ struct GpuRenderPass
 	ref typeof(this) bind_to_vertex(
 		uint first_slot,
 		GpuStorageBuffer[] storage_buffer_list...
-	)
+	) return
 	{
+		auto handle_list = storage_buffer_list
+			.map!(buffer => buffer.handle)
+			.array;
 		SDL_BindGPUVertexStorageBuffers(
 			this.pass_handle,
 			first_slot,
-			cast(SDL_GPUBuffer**) storage_buffer_list
-				.map!(buffer => buffer.handle)
-				.array,
-				cast(uint) storage_buffer_list.length,
+			&handle_list[0],
+			cast(uint) storage_buffer_list.length,
 		);
 		return this;
 	}
@@ -177,20 +178,21 @@ struct GpuRenderPass
 	ref typeof(this) bind_to_fragment(
 		uint first_slot,
 		GpuStorageBuffer[] storage_buffer_list...
-	)
+	) return
 	{
+		auto handle_list = storage_buffer_list
+			.map!(buffer => buffer.handle)
+			.array;
 		SDL_BindGPUFragmentStorageBuffers(
 			this.pass_handle,
 			first_slot,
-			cast(SDL_GPUBuffer**) storage_buffer_list
-				.map!(buffer => buffer.handle)
-				.array,
-				cast(uint) storage_buffer_list.length,
+			&handle_list[0],
+			cast(uint) storage_buffer_list.length,
 		);
 		return this;
 	}
 
-	ref typeof(this) bind(GpuTexture[] texture_list, in uint first_slot)
+	ref typeof(this) bind(GpuTexture[] texture_list, in uint first_slot) return @trusted
 	{
 		SDL_GPUTexture*[] texture_binding_list;
 		texture_binding_list = texture_list.map!(texture => texture.handle).array();
@@ -203,7 +205,7 @@ struct GpuRenderPass
 		return this;
 	}
 
-	ref typeof(this) bind(in GpuTextureSamplerBinding[] binding_list, in uint first_slot)
+	ref typeof(this) bind(in GpuTextureSamplerBinding[] binding_list, in uint first_slot) return @trusted
 	in (this.handle !is null)
 	in (binding_list.length >= 1)
 	in (binding_list.length < uint.max)
@@ -217,28 +219,28 @@ struct GpuRenderPass
 		return this;
 	}
 
-	ref typeof(this) set(in GpuViewport viewport)
+	ref typeof(this) set(GpuViewport viewport) return @trusted
 	in (this.handle !is null)
 	{
 		SDL_SetGPUViewport(this.handle, cast(const(SDL_GPUViewport*))&viewport);
 		return this;
 	}
 
-	ref typeof(this) set(in Rect scissor_rect)
+	ref typeof(this) set(in Rect scissor_rect) return @trusted
 	in (this.handle !is null)
 	{
 		SDL_SetGPUScissor(this.handle, cast(const(SDL_Rect*))&scissor_rect);
 		return this;
 	}
 
-	ref typeof(this) set(in ubyte stencil_referensce)
+	ref typeof(this) set(in ubyte stencil_referensce) return
 	in (this.handle !is null)
 	{
 		SDL_SetGPUStencilReference(this.handle, stencil_referensce);
 		return this;
 	}
 
-	ref typeof(this) set(TypeList...)(TypeList configure)
+	ref typeof(this) set(TypeList...)(TypeList configure) return
 	{
 		foreach (conf; configure)
 		{
@@ -251,7 +253,7 @@ struct GpuRenderPass
 	ref typeof(this) push_vertex(TypeList...)(
 		in uint first_slot = 0,
 		TypeList uniform_data_list,
-	)
+	) return
 	in
 	{
 		assert(this.is_valid);
@@ -272,7 +274,7 @@ struct GpuRenderPass
 	ref typeof(this) push_vertex(Type)(
 		Type vertex_uniform_data,
 		in uint slot_index,
-	)
+	) return
 	in
 	{
 		assert(this.is_valid);
@@ -291,7 +293,7 @@ struct GpuRenderPass
 		Type vertex_uniform_data,
 		in uint slot_index,
 		in uint size,
-	)
+	) return
 	in (this.handle !is null)
 	in (this.command_buffer.handle !is null)
 	{
@@ -307,7 +309,7 @@ struct GpuRenderPass
 	ref typeof(this) push_fragment(Type...)(
 		in uint first_slot,
 		Type uniform_data_list,
-	)
+	) return
 	in
 	{
 		assert(this.is_valid);
@@ -327,7 +329,7 @@ struct GpuRenderPass
 	ref typeof(this) push_fragment(Type)(
 		Type fragment_uniform_data,
 		in uint first_slot
-	)
+	) return
 	in
 	{
 		assert(this.is_valid);
@@ -344,7 +346,7 @@ struct GpuRenderPass
 
 	ref typeof(this) draw(
 		in ParamPrimitive param
-	)
+	) return
 	in (this.handle !is null)
 	{
 		SDL_DrawGPUPrimitives(
@@ -359,7 +361,7 @@ struct GpuRenderPass
 
 	ref typeof(this) draw_indexed(
 		in ParamIndexedPrimitive param
-	)
+	) return
 	in (this.handle !is null)
 	{
 		SDL_DrawGPUIndexedPrimitives(
@@ -376,7 +378,7 @@ struct GpuRenderPass
 	ref typeof(this) draw_indirect(
 		GpuDrawBuffer draw_buffer,
 		in ParamPrimitiveIndirect param
-	)
+	) return
 	in (this.handle !is null)
 	in (draw_buffer.handle !is null)
 	{
@@ -392,7 +394,7 @@ struct GpuRenderPass
 	ref typeof(this) draw_indexed_indirect(
 		GpuDrawBuffer draw_buffer,
 		in ParamPrimitiveIndirect param
-	)
+	) return
 	in (this.handle !is null)
 	in (draw_buffer.handle !is null)
 	{

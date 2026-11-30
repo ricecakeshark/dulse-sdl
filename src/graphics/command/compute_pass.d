@@ -41,7 +41,7 @@ struct GpuComputePass
 		return this.pass_handle;
 	}
 
-	ref typeof(this) begin()
+	ref typeof(this) begin() return
 	in (this.command_buffer.is_valid)
 	in (command_buffer.handle !is null)
 	{
@@ -58,7 +58,7 @@ struct GpuComputePass
 
 	ref typeof(this) begin(
 		in GpuStorageTextureReadWriteBinding[] texture_binding_list,
-	)
+	) return @trusted
 	in (this.command_buffer.is_valid)
 	in (command_buffer.handle !is null)
 	in (texture_binding_list.length < uint.max)
@@ -77,7 +77,7 @@ struct GpuComputePass
 	ref typeof(this) begin(
 		in GpuStorageTextureReadWriteBinding[] texture_binding_list,
 		in GpuStorageBufferReadWriteBinding[] buffer_binding_list,
-	)
+	) return @trusted
 	in (this.command_buffer.is_valid)
 	in (texture_binding_list.length < uint.max)
 	in (buffer_binding_list.length < uint.max)
@@ -93,14 +93,14 @@ struct GpuComputePass
 		return this;
 	}
 
-	ref typeof(this) end()
+	ref typeof(this) end() return
 	{
 		SDL_EndGPUComputePass(this.pass_handle);
 		this.pass_handle = null;
 		return this;
 	}
 	// bind compute pipeline
-	ref typeof(this) bind(GpuComputePipeline compute_pipeline)
+	ref typeof(this) bind(GpuComputePipeline compute_pipeline) return
 	in (this.handle !is null)
 	in (compute_pipeline.handle !is null)
 	{
@@ -111,7 +111,7 @@ struct GpuComputePass
 	ref typeof(this) bind(
 		in uint first_slot,
 		in GpuStorageBuffer[] storage_buffer_list...
-	)
+	) return @trusted
 	in (this.handle !is null)
 	{
 		SDL_BindGPUComputeStorageBuffers(
@@ -128,7 +128,7 @@ struct GpuComputePass
 	ref typeof(this) bind(
 		in uint first_slot = 0,
 		in GpuTextureSamplerBinding[] texture_sampler_binding...
-	)
+	) return @trusted
 	in (this.handle !is null)
 	in (texture_sampler_binding.length >= 1)
 	{
@@ -142,7 +142,7 @@ struct GpuComputePass
 	// bind texture sampler without slot num
 	ref typeof(this) bind(
 		in GpuTextureSamplerBinding[] texture_sampler_binding...
-	)
+	) return
 	in (this.handle !is null)
 	in (texture_sampler_binding.length >= 1)
 	{
@@ -153,7 +153,7 @@ struct GpuComputePass
 	ref typeof(this) push(TypeList...)(
 		in uint first_slot,
 		in TypeList uniform_data_list,
-	)
+	) return
 	in
 	{
 		assert(this.handle !is null);
@@ -191,7 +191,7 @@ struct GpuComputePass
 
 	ref typeof(this) dispatch(
 		in int[3] group_count_list...
-	)
+	) return
 	in (this.handle !is null)
 	{
 		SDL_DispatchGPUCompute(
