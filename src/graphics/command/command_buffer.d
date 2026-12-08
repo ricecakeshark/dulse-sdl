@@ -63,14 +63,14 @@ public:
 	in (this.device !is null)
 	in (this.device.handle !is null)
 	{
-		this.command_buffer_handle = SDL_AcquireGPUCommandBuffer(this.device.handle);
-		enforce(this.command_buffer_handle !is null);
+		this.command_buffer_handle = SDL_AcquireGPUCommandBuffer(this.device.handle)
+			.enforce_sdl();
 		return this;
 	}
 
 	typeof(this) acquire_texture(
 		ref GpuSwapchainTexture swapchain_texture,
-	)
+	) @trusted
 	in (this.handle !is null)
 	in (this.window !is null)
 	{

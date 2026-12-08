@@ -16,7 +16,7 @@ class GpuDevice
 	private SDL_GPUDevice* device_handle;
 	private Window claimed_window;
 
-	this()
+	this() pure nothrow @nogc @safe
 	{
 		return;
 	}

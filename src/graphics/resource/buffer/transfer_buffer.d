@@ -181,7 +181,9 @@ class GpuBufferTransferBuffer : GpuTransferBuffer!(GpuBufferTransferBuffer)
 		return this;
 	}
 
-	typeof(this) set(Type)(Type[] data, in size_t write_offset, in size_t write_size) nothrow @nogc @trusted
+	typeof(this) set(Type)(
+		Type[] data, in size_t write_offset, in size_t write_size
+	) nothrow @nogc @trusted
 	in (this !is null)
 	in (this.buffer_handle !is null)
 	in (write_offset + (Type.sizeof * data.length) <= this.size)
@@ -199,7 +201,9 @@ class GpuTextureTransferBuffer : GpuTransferBuffer!(GpuTextureTransferBuffer)
 		return;
 	}
 
-	typeof(this) create(const ref GpuTransferBufferCreateInfo create_info) @trusted
+	typeof(this) create(
+		const ref GpuTransferBufferCreateInfo create_info
+	) @trusted
 	{
 		super.create_by_info(create_info);
 		return this;

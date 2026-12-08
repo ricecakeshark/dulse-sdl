@@ -641,7 +641,7 @@ struct GpuVertexInputState
 	this(
 		return scope const GpuVertexBufferDescription[] description,
 		return scope const GpuVertexAttribute[] attribute
-	) pure nothrow @nogc
+	) pure nothrow @nogc @safe
 	in (description.length < uint.max)
 	in (attribute.length < uint.max)
 	{

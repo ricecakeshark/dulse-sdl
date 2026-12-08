@@ -35,14 +35,14 @@ struct GpuCopyPass
 		return this.pass_handle;
 	}
 
-	ref typeof(this) begin() return nothrow @nogc @trusted
+	ref typeof(this) begin() return scope nothrow @nogc @trusted
 	in (command_buffer.handle !is null)
 	{
 		this.pass_handle = SDL_BeginGPUCopyPass(this.command_buffer.handle);
 		return this;
 	}
 
-	ref typeof(this) end() return
+	ref typeof(this) end() return scope nothrow @nogc @trusted
 	{
 		SDL_EndGPUCopyPass(this.pass_handle);
 		this.pass_handle = null;
@@ -52,7 +52,7 @@ struct GpuCopyPass
 	ref typeof(this) upload(
 		in GpuTransferBufferLocation buffer_location,
 		in GpuBufferRegion buffer_region,
-	) return @trusted
+	) return scope nothrow @nogc @trusted
 	{
 		SDL_UploadToGPUBuffer(
 			this.handle,
@@ -66,7 +66,7 @@ struct GpuCopyPass
 	ref typeof(this) upload(
 		GpuBufferTransferBuffer transfer_buffer,
 		GpuBuffer[] buffer_list...
-	) return @trusted
+	) return scope nothrow @nogc @trusted
 	{
 		GpuTransferBufferLocation buffer_location;
 		buffer_location = GpuTransferBufferLocation(transfer_buffer);
@@ -88,7 +88,7 @@ struct GpuCopyPass
 	ref typeof(this) upload(
 		GpuTextureTransferBuffer transfer_buffer,
 		GpuTexture[] texture_list...
-	) return @trusted
+	) return scope nothrow @nogc @trusted
 	{
 		scope GpuTextureTransferInfo transfer_info;
 		transfer_info = GpuTextureTransferInfo(transfer_buffer);
@@ -110,7 +110,7 @@ struct GpuCopyPass
 	ref typeof(this) upload(
 		in GpuTextureTransferInfo transfer_info,
 		in GpuTextureRegion texture_region,
-	) return @trusted
+	) return scope nothrow @nogc @trusted
 	{
 		SDL_UploadToGPUTexture(
 			this.handle,

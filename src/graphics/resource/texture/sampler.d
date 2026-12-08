@@ -17,7 +17,7 @@ class GpuSampler : GpuResource!(GpuSampler)
 		return;
 	}
 
-	~this()
+	~this() pure nothrow @nogc @safe
 	{
 		return;
 	}

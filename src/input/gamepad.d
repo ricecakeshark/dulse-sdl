@@ -22,7 +22,7 @@ struct Gamepad
 		return this._handle !is null;
 	}
 
-	ref typeof(this) open(SDL_JoystickID id) return
+	ref typeof(this) open(SDL_JoystickID id) return @trusted
 	{
 		this._handle = SDL_OpenGamepad(id);
 		enforce(this._handle !is null);

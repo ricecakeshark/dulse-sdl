@@ -21,7 +21,7 @@ public:
 		return this._capacity;
 	}
 
-	typeof(this) create(in size_t count, in size_t stride)
+	typeof(this) create(in size_t count, in size_t stride) @trusted
 	in (this !is null)
 	{
 		this._capacity = count * stride;
