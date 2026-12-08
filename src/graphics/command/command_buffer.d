@@ -10,7 +10,7 @@ import dulse_sdl.video.window;
 
 import dulse_sdl.core.util;
 import std.exception : enforce;
-import std.string : fromStringz;
+import std.string : fromStringz, toStringz;
 
 class GpuCommandBuffer
 {
@@ -87,7 +87,7 @@ public:
 		return this;
 	}
 	// submit command and acquire 
-	typeof(this) submit(ref GpuFence fence)
+	typeof(this) submit(ref GpuFence fence) @trusted
 	in (this.handle !is null)
 	{
 		fence.wrap(SDL_SubmitGPUCommandBufferAndAcquireFence(this.command_buffer_handle));
@@ -101,7 +101,7 @@ public:
 	typeof(this) push_vertex(Type)(
 		Type vertex_uniform_data,
 		in uint slot_index
-	)
+	) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		SDL_PushGPUVertexUniformData(
@@ -114,7 +114,7 @@ public:
 	typeof(this) push_vertex(TypeList...)(
 		in uint first_slot,
 		TypeList vertex_uniform_list,
-	)
+	) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		foreach (uint index, uniform; vertex_uniform_list)
@@ -131,7 +131,7 @@ public:
 		Type vertex_uniform_data,
 		in uint slot_index,
 		in uint size
-	)
+	) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		SDL_PushGPUVertexUniformData(
@@ -146,7 +146,7 @@ public:
 	typeof(this) push_fragment(Type)(
 		Type fragment_uniform_data,
 		in uint first_slot = 0
-	)
+	) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		SDL_PushGPUFragmentUniformData(
@@ -159,7 +159,7 @@ public:
 	typeof(this) push_fragment(TypeList)(
 		in uint first_slot = 0,
 		TypeList fragment_uniform_list,
-	)
+	) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		foreach (uint index, uniform; fragment_uniform_list)
@@ -177,7 +177,7 @@ public:
 	typeof(this) push_compute(Type)(
 		Type compute_uniform_data,
 		in uint first_slot = 0
-	)
+	) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		SDL_PushGPUComputeUniformData(
@@ -190,7 +190,7 @@ public:
 	typeof(this) push_compute(TypeList...)(
 		in uint first_slot = 0,
 		TypeList compute_uniform_list,
-	)
+	) 
 	in (this.handle !is null)
 	{
 		foreach (uint index, uniform; compute_uniform_list)
@@ -204,10 +204,28 @@ public:
 	}
 	// blit texture. (no need beginned ~~~_pass)
 	alias blit = blit_texture;
-	typeof(this) blit_texture(in GpuBlitInfo info) @trusted
+	typeof(this) blit_texture(in GpuBlitInfo info) nothrow @trusted
 	in (this.handle !is null)
 	{
 		SDL_BlitGPUTexture(this.handle, cast(SDL_GPUBlitInfo*)&info);
+		return this;
+	}
+
+	typeof(this) insert(string text) nothrow @trusted
+	{
+		SDL_InsertGPUDebugLabel(this.handle, toStringz(text));
+		return this;
+	}
+
+	typeof(this) push(string name) nothrow @trusted
+	{
+		SDL_PushGPUDebugGroup(this.handle, toStringz(name));
+		return this;
+	}
+
+	typeof(this) pop() nothrow @nogc @trusted
+	{
+		SDL_PopGPUDebugGroup(this.handle,);
 		return this;
 	}
 }

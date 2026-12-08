@@ -26,7 +26,7 @@ class GpuFence : GpuResource!(GpuFence)
 		return this.fence_handle;
 	}
 
-	typeof(this) wrap(SDL_GPUFence* fence_handle)
+	typeof(this) wrap(SDL_GPUFence* fence_handle) nothrow @nogc @trusted
 	in (this.device !is null)
 	{
 		this.fence_handle = fence_handle;
