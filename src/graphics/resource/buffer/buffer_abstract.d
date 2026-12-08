@@ -28,23 +28,23 @@ public:
 		return this.buffer_handle;
 	}
 
-	@property uint count() const pure nothrow @nogc @safe
+	@property uint count() pure nothrow @nogc @safe
 	{
-		return cast(uint)this._count;
+		return cast(uint) this._count;
 	}
 
-	@property uint stride() const pure nothrow @nogc @safe
+	@property uint stride() pure nothrow @nogc @safe
 	in (this._stride != 0)
 	{
-		return cast(uint)this._stride;
+		return cast(uint) this._stride;
 	}
 
-	@property uint size() const pure nothrow @nogc @safe
+	@property uint size() pure nothrow @nogc @safe
 	{
 		return cast(uint)(this._count * this._stride);
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this.buffer_handle is null || this.device.handle is null)
 		{

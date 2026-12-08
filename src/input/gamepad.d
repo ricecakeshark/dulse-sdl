@@ -30,13 +30,13 @@ struct Gamepad
 		return this;
 	}
 
-	ref typeof(this) close() return
+	ref typeof(this) close() return nothrow @nogc @trusted
 	{
 		SDL_CloseGamepad(this._handle);
 		return this;
 	}
 
-	ref typeof(this) process() return
+	ref typeof(this) process() return nothrow @nogc @trusted
 	{
 		this.update();
 		return this;
@@ -86,7 +86,7 @@ struct Gamepad
 		return this;
 	}
 
-	ref typeof(this) apply(in Event[] event_list...) return pure nothrow
+	ref typeof(this) apply(in Event[] event_list...) return pure nothrow @safe
 	{
 		if (!this.opened)
 		{

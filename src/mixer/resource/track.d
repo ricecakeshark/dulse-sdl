@@ -14,7 +14,7 @@ class Track
 	protected MIX_Track* _handle;
 	protected Mixer mixer;
 
-	this(Mixer mixer)
+	this(Mixer mixer) pure nothrow @nogc @safe
 	{
 		this.mixer = mixer;
 		return;
@@ -35,22 +35,23 @@ class Track
 		return (this._handle !is null);
 	}
 
-	@property float gain()
+	@property float gain() @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		return MIX_GetTrackGain(this._handle);
 	}
 
-	@property float gain(float gain)
+	@property float gain(float gain) @trusted
+	in (this.is_valid, "handle is null")
 	{
 		enforce(this.is_valid, "handle is null");
 		MIX_SetTrackGain(this._handle, gain);
 		return gain;
 	}
 
-	@property int loop()
+	@property int loop() @trusted
+	in (this.is_valid, "handle is null")
 	{
-		enforce(this.is_valid, "handle is null");
 		return MIX_GetTrackLoops(this._handle);
 	}
 
@@ -67,12 +68,14 @@ class Track
 	}
 
 	@property bool paused()
+	in (this.is_valid)
 	{
 		enforce(this.is_valid, "handle is null");
 		return MIX_TrackPaused(this._handle);
 	}
 
 	@property Vec3 pos() @trusted
+	in (this.is_valid)
 	{
 		enforce(this.is_valid, "handle is null");
 		scope MIX_Point3D _pos = MIX_Point3D(0.0f, 0.0f, 0.0f);
@@ -82,6 +85,7 @@ class Track
 	}
 
 	@property Vec3 pos(Vec3 pos) @trusted
+	in (this.is_valid)
 	{
 		enforce(this.is_valid, "handle is null");
 		scope MIX_Point3D _pos = pos.from_vec3();
@@ -113,6 +117,7 @@ class Track
 	}
 
 	typeof(this) set(Audio audio)
+	in (this.is_valid)
 	{
 		MIX_SetTrackAudio(this.handle, audio.handle)
 			.expect_sdl("failed to set audio to track");
@@ -120,23 +125,23 @@ class Track
 	}
 
 	typeof(this) set(SDL_AudioStream* stream_handle)
+	in (this.is_valid)
 	{
 		MIX_SetTrackAudioStream(this.handle, stream_handle)
 			.expect_sdl("failed to set audio to track");
 		return this;
 	}
 
-	typeof(this) play()
+	typeof(this) play() @trusted
+	in (this.is_valid)
 	{
-		enforce(this.is_valid, "cannot play, the track is not valid");
 		MIX_PlayTrack(this._handle, cast(SDL_PropertiesID) 0)
 			.expect_sdl("failed to play track");
 		return this;
 	}
 
-	typeof(this) stop(long fade_out_ms = 0,)
+	typeof(this) stop(long fade_out_ms = 0,) @trusted
 	{
-		enforce(this.is_valid, "cannot stop, the track is not valid");
 		MIX_StopTrack(this._handle, fade_out_ms,)
 			.expect_sdl("failed to stop track");
 		return this;

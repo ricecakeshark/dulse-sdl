@@ -16,7 +16,7 @@ abstract class AbstractText
 	AbstractTextEngine text_engine;
 	TextFont text_font;
 
-	typeof(this) create(in string text_string)
+	typeof(this) create(in string text_string) @trusted
 	{
 		this.text_handle = TTF_CreateText(
 			this.text_engine.handle, this.text_font.handle,
@@ -26,7 +26,7 @@ abstract class AbstractText
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		TTF_DestroyText(this.text_handle);
 		this.text_handle = null;
@@ -50,7 +50,7 @@ abstract class AbstractText
 		return this;
 	}
 
-	typeof(this) set(in ColorF color)
+	typeof(this) set(in ColorF color) @trusted
 	in (this.text_handle !is null)
 	{
 		TTF_SetTextColorFloat(
@@ -59,7 +59,7 @@ abstract class AbstractText
 		return this;
 	}
 
-	typeof(this) set(in ColorU color)
+	typeof(this) set(in ColorU color) @trusted
 	in (this.text_handle !is null)
 	{
 		TTF_SetTextColor(
@@ -68,13 +68,13 @@ abstract class AbstractText
 		return this;
 	}
 	// text direction
-	typeof(this) get(out TextDirection text_direction)
+	typeof(this) get(out TextDirection text_direction) nothrow @nogc @trusted
 	{
 		text_direction = cast(TextDirection) TTF_GetTextDirection(this.text_handle);
 		return this;
 	}
 
-	typeof(this) set(in TextDirection text_direction)
+	typeof(this) set(in TextDirection text_direction) @trusted
 	{
 		TTF_SetTextDirection(
 			this.text_handle, cast(TTF_Direction) text_direction
@@ -91,7 +91,7 @@ abstract class AbstractText
 		return this;
 	}
 
-	typeof(this) set_pos(in int[2] pos)
+	typeof(this) set_pos(in int[2] pos) @trusted
 	in (this.text_handle !is null)
 	{
 		TTF_SetTextPosition(
@@ -110,7 +110,7 @@ abstract class AbstractText
 	}
 	// text string
 	// no getter string
-	typeof(this) set_string(in string str)
+	typeof(this) set_string(in string str) @trusted
 	{
 		TTF_SetTextString(
 			this.text_handle, str.toStringz(), str.length
@@ -121,14 +121,14 @@ abstract class AbstractText
 
 class GpuText : AbstractText
 {
-	this(GpuTextEngine engine, TextFont font)
+	this(GpuTextEngine engine, TextFont font) pure nothrow @nogc @safe
 	{
 		this.text_engine = engine;
 		this.text_font = font;
 		return;
 	}
 
-	TTF_GPUAtlasDrawSequence* get_draw_data()
+	TTF_GPUAtlasDrawSequence* get_draw_data() nothrow @nogc @trusted
 	out (draw_data_ptr; draw_data_ptr !is null)
 	{
 		return TTF_GetGPUTextDrawData(this.text_handle);
@@ -137,14 +137,14 @@ class GpuText : AbstractText
 
 class SurfaceText : AbstractText
 {
-	this(SurfaceTextEngine engine, TextFont font)
+	this(SurfaceTextEngine engine, TextFont font) pure nothrow @nogc @safe
 	{
 		this.text_engine = engine;
 		this.text_font = font;
 		return;
 	}
 
-	typeof(this) draw(ref Surface surface, in int x = 0, in int y = 0)
+	typeof(this) draw(ref Surface surface, in int x = 0, in int y = 0) @trusted
 	{
 		TTF_DrawSurfaceText(this.text_handle, x, y, surface.handle)
 			.catch_sdl_error();

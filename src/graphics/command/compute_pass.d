@@ -17,7 +17,7 @@ struct GpuComputePass
 	private SDL_GPUComputePass* pass_handle;
 	private GpuCommandBuffer command_buffer;
 
-	@disable this(this);
+	//@disable this(this);
 
 	this(GpuCommandBuffer command_buffer) pure nothrow @nogc @safe
 	{
@@ -41,7 +41,7 @@ struct GpuComputePass
 		return this.pass_handle;
 	}
 
-	ref typeof(this) begin() return
+	ref typeof(this) begin() return @trusted
 	in (this.command_buffer.is_valid)
 	in (command_buffer.handle !is null)
 	{
@@ -100,7 +100,7 @@ struct GpuComputePass
 		return this;
 	}
 	// bind compute pipeline
-	ref typeof(this) bind(GpuComputePipeline compute_pipeline) return
+	ref typeof(this) bind(GpuComputePipeline compute_pipeline) return nothrow @nogc @trusted
 	in (this.handle !is null)
 	in (compute_pipeline.handle !is null)
 	{
@@ -111,7 +111,7 @@ struct GpuComputePass
 	ref typeof(this) bind(
 		in uint first_slot,
 		in GpuStorageBuffer[] storage_buffer_list...
-	) return @trusted
+	) return nothrow @trusted
 	in (this.handle !is null)
 	{
 		SDL_BindGPUComputeStorageBuffers(
@@ -120,7 +120,7 @@ struct GpuComputePass
 			cast(SDL_GPUBuffer**) storage_buffer_list
 				.map!(buffer => buffer.handle)
 				.array.ptr,
-				cast(uint) storage_buffer_list.length,
+			cast(uint) storage_buffer_list.length,
 		);
 		return this;
 	}
@@ -128,7 +128,7 @@ struct GpuComputePass
 	ref typeof(this) bind(
 		in uint first_slot = 0,
 		in GpuTextureSamplerBinding[] texture_sampler_binding...
-	) return @trusted
+	) return nothrow @nogc @trusted
 	in (this.handle !is null)
 	in (texture_sampler_binding.length >= 1)
 	{
@@ -142,7 +142,7 @@ struct GpuComputePass
 	// bind texture sampler without slot num
 	ref typeof(this) bind(
 		in GpuTextureSamplerBinding[] texture_sampler_binding...
-	) return
+	) return nothrow @nogc @trusted
 	in (this.handle !is null)
 	in (texture_sampler_binding.length >= 1)
 	{
@@ -153,7 +153,7 @@ struct GpuComputePass
 	ref typeof(this) push(TypeList...)(
 		in uint first_slot,
 		in TypeList uniform_data_list,
-	) return
+	) return nothrow @nogc @trusted
 	in
 	{
 		assert(this.handle !is null);
@@ -174,7 +174,7 @@ struct GpuComputePass
 	ref typeof(this) push(Type)(
 		in Type compute_uniform_data,
 		in uint slot_index = 0
-	)
+	) nothrow @nogc @trusted
 	in
 	{
 		assert(this.is_valid);
@@ -191,7 +191,7 @@ struct GpuComputePass
 
 	ref typeof(this) dispatch(
 		in int[3] group_count_list...
-	) return
+	) return nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		SDL_DispatchGPUCompute(

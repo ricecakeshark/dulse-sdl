@@ -17,7 +17,7 @@ struct GpuRenderPass
 	private SDL_GPURenderPass* pass_handle;
 	private GpuCommandBuffer command_buffer;
 
-	@disable this(this);
+	//@disable this(this);
 
 	this(GpuCommandBuffer command_buffer) pure nothrow @nogc @safe
 	{
@@ -43,7 +43,7 @@ struct GpuRenderPass
 
 	ref typeof(this) begin(
 		in GpuColorTargetInfo[] color_target_info_list,
-	) return @trusted
+	) return nothrow @trusted
 	in (this.command_buffer.is_valid)
 	{
 		this.pass_handle = SDL_BeginGPURenderPass(
@@ -58,7 +58,7 @@ struct GpuRenderPass
 	ref typeof(this) begin(
 		in GpuColorTargetInfo[] color_target_info_list,
 		in GpuDepthStencilTargetInfo depth_stencil_target_info,
-	) return @trusted
+	) return nothrow @nogc @trusted
 	in (this.command_buffer.is_valid)
 	{
 		this.pass_handle = SDL_BeginGPURenderPass(
@@ -70,7 +70,7 @@ struct GpuRenderPass
 		return this;
 	}
 
-	ref typeof(this) end() return
+	ref typeof(this) end() return nothrow @nogc @trusted
 	{
 		SDL_EndGPURenderPass(this.handle);
 		this.pass_handle = null;

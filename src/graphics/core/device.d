@@ -3,6 +3,7 @@ module dulse_sdl.graphics.core.device;
 import sdl.error;
 import sdl.gpu;
 import sdl.properties;
+import dulse_sdl.core.util;
 import dulse_sdl.graphics.desc;
 import dulse_sdl.graphics.core;
 import dulse_sdl.video.window;
@@ -38,7 +39,7 @@ class GpuDevice
 	typeof(this) create(GpuBackend backend_prior = GpuBackend.none) @trusted
 	in (this.handle is null)
 	{
-		string backend_selector;
+		scope string backend_selector;
 		switch (backend_prior)
 		{
 		case GpuBackend.vulkan:
@@ -93,7 +94,7 @@ class GpuDevice
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this is null || this.device_handle is null)
 		{
@@ -104,26 +105,28 @@ class GpuDevice
 		return this;
 	}
 
-	typeof(this) claim(Window window)
+	typeof(this) claim(Window window) @trusted
 	in (this.handle !is null)
 	in (window !is null)
 	in (window.handle !is null)
 	{
-		enforce(SDL_ClaimWindowForGPUDevice(this.handle, window.handle));
+		SDL_ClaimWindowForGPUDevice(this.handle, window.handle)
+			.expect_sdl("failed to claim");
 		return this;
 	}
 
-	typeof(this) release_window(Window window)
+	typeof(this) release_window(Window window) nothrow @nogc @trusted
 	in (this.device_handle !is null)
 	{
 		SDL_ReleaseWindowFromGPUDevice(this.handle, window.handle);
 		return this;
 	}
 
-	typeof(this) wait()
+	typeof(this) wait() @trusted
 	in (this.handle !is null)
 	{
-		SDL_WaitForGPUIdle(this.device_handle).enforce();
+		SDL_WaitForGPUIdle(this.device_handle)
+			.expect_sdl("failed to wait");
 		return this;
 	}
 
@@ -131,32 +134,32 @@ class GpuDevice
 		in SDL_GPUTextureFormat format,
 		in SDL_GPUTextureType type,
 		in SDL_GPUTextureUsageFlags usage
-	)
+	) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		return SDL_GPUTextureSupportsFormat(this.handle, format, type, usage);
 	}
 
-	GpuShaderFormat get_shader_format()
+	GpuShaderFormat get_shader_format() nothrow @nogc @trusted
 	{
 		return cast(GpuShaderFormat) cast(SDL_GPUShaderFormat) SDL_GetGPUShaderFormats(
 			this.device_handle);
 	}
 
-	string get_driver()
+	string get_driver() nothrow @trusted
 	{
 		return SDL_GetGPUDeviceDriver(this.handle).fromStringz().idup;
 	}
 
-	string[] get_driver_list()
+	string[] get_driver_list() nothrow @trusted
 	{
-		string[] driver_list;
+		scope string[] driver_list;
 		scope const int driver_len = SDL_GetNumGPUDrivers();
 		driver_list.length = driver_len;
 		foreach (const count; 0 .. driver_len)
 		{
 			driver_list[count] = SDL_GetGPUDriver(count).fromStringz().idup;
 		}
-		return driver_list;
+		return driver_list.dup;
 	}
 }

@@ -16,7 +16,7 @@ class Mixer
 {
 	protected MIX_Mixer* _handle;
 
-	this()
+	this() pure nothrow @nogc @safe
 	{
 
 	}
@@ -36,13 +36,13 @@ class Mixer
 		return this._handle !is null;
 	}
 
-	@property float gain()
+	@property float gain() @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		return MIX_GetMixerGain(this._handle);
 	}
 
-	@property float gain(float gain)
+	@property float gain(float gain) @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		MIX_SetMixerGain(this._handle, gain);
@@ -57,7 +57,7 @@ class Mixer
 		return audio_spec(spec);
 	}
 
-	@property float frequency()
+	@property float frequency() nothrow @nogc @trusted
 	{
 		return MIX_GetMixerFrequencyRatio(this._handle);
 	}
@@ -67,7 +67,7 @@ class Mixer
 		return this.get_decoder();
 	}
 
-	typeof(this) create()
+	typeof(this) create() @trusted
 	{
 		if (this._handle !is null)
 		{
@@ -78,7 +78,7 @@ class Mixer
 		return this;
 	}
 
-	typeof(this) create(SDL_AudioDeviceID device_id)
+	typeof(this) create(SDL_AudioDeviceID device_id) @trusted
 	{
 		if (this._handle !is null)
 		{
@@ -89,7 +89,7 @@ class Mixer
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this._handle is null)
 		{
@@ -100,7 +100,7 @@ class Mixer
 		return this;
 	}
 
-	typeof(this) stop(long fade_out_ms)
+	typeof(this) stop(long fade_out_ms) @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		MIX_StopAllTracks(this._handle, fade_out_ms,)
@@ -108,7 +108,7 @@ class Mixer
 		return this;
 	}
 
-	typeof(this) pause()
+	typeof(this) pause() @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		MIX_PauseAllTracks(this._handle)
@@ -116,7 +116,7 @@ class Mixer
 		return this;
 	}
 
-	typeof(this) resume()
+	typeof(this) resume() @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		MIX_ResumeAllTracks(this._handle)
@@ -124,7 +124,7 @@ class Mixer
 		return this;
 	}
 
-	typeof(this) play(string tag)
+	typeof(this) play(string tag) @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		MIX_PlayTag(this._handle, tag.toStringz(), cast(SDL_PropertiesID) 0)
@@ -132,7 +132,7 @@ class Mixer
 		return this;
 	}
 
-	typeof(this) resume(string tag)
+	typeof(this) resume(string tag) @trusted
 	{
 		enforce(this.is_valid, "handle is null");
 		MIX_ResumeTag(this._handle, tag.toStringz())
@@ -151,7 +151,7 @@ protected:
 		return spec;
 	}
 
-	string[] get_decoder()
+	string[] get_decoder() @trusted
 	{
 		Appender!(string[]) decoder_list;
 		enforce(this.is_valid, "handle is null");

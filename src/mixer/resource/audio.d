@@ -16,7 +16,7 @@ class Audio
 	protected Mixer mixer;
 	protected Track binded_track;
 
-	this(Mixer mixer)
+	this(Mixer mixer) pure nothrow @nogc @safe
 	{
 		this.mixer = mixer;
 		return;
@@ -34,22 +34,22 @@ class Audio
 		return this._handle;
 	}
 
-	@property bool is_valid() const pure nothrow @nogc @safe
+	@property bool is_valid() pure nothrow @nogc @safe
 	{
 		return this._handle !is null;
 	}
 
-	@property AudioSpec format()
+	@property AudioSpec format() nothrow @nogc @safe
 	{
 		return this._format;
 	}
 
-	@property long duration()
+	@property long duration() nothrow @nogc @trusted
 	{
 		return MIX_GetAudioDuration(this._handle);
 	}
 
-	typeof(this) load(string path)
+	typeof(this) load(string path) @trusted
 	{
 		if (this._handle !is null)
 		{
@@ -60,7 +60,7 @@ class Audio
 		return this;
 	}
 
-	typeof(this) release() @trusted
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this._handle is null)
 		{
@@ -71,14 +71,14 @@ class Audio
 		return this;
 	}
 
-	typeof(this) play(ref Track track)
+	typeof(this) play(ref Track track) @trusted
 	{
 		track.set(this);
 		track.play();
 		return this;
 	}
 
-	typeof(this) play()
+	typeof(this) play() @trusted
 	{
 		MIX_PlayAudio(this.mixer.handle, this.handle)
 			.expect_sdl("failed to play.");
@@ -86,7 +86,7 @@ class Audio
 	}
 
 protected:
-	@property AudioSpec _format() @trusted
+	@property AudioSpec _format() nothrow @nogc @trusted
 	{
 		SDL_AudioSpec spec;
 		MIX_GetAudioFormat(this._handle, &spec);

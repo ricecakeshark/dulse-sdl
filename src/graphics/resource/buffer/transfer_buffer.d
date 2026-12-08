@@ -63,7 +63,7 @@ class GpuTransferBuffer(Derived) : GpuResource!(GpuTransferBuffer)
 		return cast(Derived) this;
 	}
 
-	Derived release()
+	Derived release() nothrow @nogc @trusted
 	{
 		if (this.buffer_handle is null || this.device.handle is null)
 		{
@@ -74,7 +74,7 @@ class GpuTransferBuffer(Derived) : GpuResource!(GpuTransferBuffer)
 		return cast(Derived) this;
 	}
 
-	Derived map(in bool cycle = false)
+	Derived map(in bool cycle = false) @trusted
 	in (this.handle !is null)
 	in (this.device.handle !is null)
 	{
@@ -85,7 +85,7 @@ class GpuTransferBuffer(Derived) : GpuResource!(GpuTransferBuffer)
 		return cast(Derived) this;
 	}
 
-	Derived unmap()
+	Derived unmap() nothrow @nogc @trusted
 	in (this.handle !is null)
 	in (this.device.handle !is null)
 	{
@@ -97,7 +97,7 @@ class GpuTransferBuffer(Derived) : GpuResource!(GpuTransferBuffer)
 	Derived set_data(Type)(
 		Type[] set_data,
 		in size_t write_offset = 0,
-	)
+	) nothrow @nogc @trusted
 	in (this.transfer_ptr !is null)
 	in (Type.sizeof * set_data.length <= uint.max)
 	in (write_offset + (Type.sizeof * set_data.length) <= this.size)
@@ -114,7 +114,7 @@ class GpuTransferBuffer(Derived) : GpuResource!(GpuTransferBuffer)
 		Type[] set_data,
 		in size_t write_offset,
 		in ulong set_size,
-	)
+	) nothrow @nogc @trusted
 	in (this.transfer_ptr !is null)
 	in (Type.sizeof * set_data.length <= uint.max)
 	in (set_size <= uint.max)
@@ -131,19 +131,19 @@ class GpuTransferBuffer(Derived) : GpuResource!(GpuTransferBuffer)
 
 class GpuBufferTransferBuffer : GpuTransferBuffer!(GpuBufferTransferBuffer)
 {
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		super(device);
 		return;
 	}
 
-	typeof(this) create(in GpuTransferBufferCreateInfo create_info)
+	typeof(this) create(in GpuTransferBufferCreateInfo create_info) @trusted
 	{
 		super.create_by_info(create_info);
 		return this;
 	}
 
-	typeof(this) create(in size_t size)
+	typeof(this) create(in size_t size) @trusted
 	in (size <= uint.max)
 	{
 		this.create_by_size(cast(uint) size);
@@ -153,11 +153,11 @@ class GpuBufferTransferBuffer : GpuTransferBuffer!(GpuBufferTransferBuffer)
 	/// the function is temporal implement.
 	typeof(this) set_array(Type)(
 		Type[] array_data
-	)
+	) nothrow @nogc @trusted
 	in (this.transfer_ptr !is null)
 	in (Type.sizeof * array_data.length <= this._size)
 	{
-		uint _count;
+		scope uint _count;
 		_count = cast(uint) array_data.length;
 		memcpy(
 			transfer_ptr,
@@ -172,7 +172,7 @@ class GpuBufferTransferBuffer : GpuTransferBuffer!(GpuBufferTransferBuffer)
 		return this;
 	}
 
-	typeof(this) set(Type)(Type[] data, in size_t write_offset)
+	typeof(this) set(Type)(Type[] data, in size_t write_offset) nothrow @nogc @trusted
 	in (this !is null)
 	in (this.buffer_handle !is null)
 	in (write_offset + (Type.sizeof * data.length) <= this.size)
@@ -181,7 +181,7 @@ class GpuBufferTransferBuffer : GpuTransferBuffer!(GpuBufferTransferBuffer)
 		return this;
 	}
 
-	typeof(this) set(Type)(Type[] data, in size_t write_offset, in size_t write_size)
+	typeof(this) set(Type)(Type[] data, in size_t write_offset, in size_t write_size) nothrow @nogc @trusted
 	in (this !is null)
 	in (this.buffer_handle !is null)
 	in (write_offset + (Type.sizeof * data.length) <= this.size)
@@ -189,95 +189,30 @@ class GpuBufferTransferBuffer : GpuTransferBuffer!(GpuBufferTransferBuffer)
 		super.set_data(data, write_offset, write_size);
 		return this;
 	}
-
-	/+typeof(this) set(TypeList...)(TypeList data_list)
-	if (TypeList.length >= 2)
-	in
-	{
-		assert(this.size >= 1);
-		scope size_t temp_size;
-		foreach (data; data_list)
-		{
-			temp_size += data[0].sizeof * data.length;
-		}
-		assert(temp_size <= this.size);
-	}
-	do
-	{
-		size_t temp_offset = 0;
-		foreach (data; data_list)
-		{
-			super.set_data(data, temp_offset, data[0].sizeof * data.length);
-			temp_offset += (data[0].sizeof * data.length);
-		}
-		return this;
-	}+/
-}
-
-GpuBufferTransferBuffer prepare(G : GfxGeometry!(V, I), V, I)(
-	GpuBufferTransferBuffer buffer,
-	G geometry, bool cycle = false,
-)
-{
-	buffer
-		.create_by_size(cast(uint) geometry.size)
-		.map(cycle)
-		.set(geometry.vertices, geometry.offset_vertex)
-		.set(geometry.indices, geometry.offset_index)
-		.unmap();
-	return buffer;
-}
-
-GpuBufferTransferBuffer prepare(M : GfxMesh!(V, I), V, I)(
-	GpuBufferTransferBuffer buffer,
-	M mesh, bool cycle = false,
-)
-{
-	buffer
-		.create_by_size(cast(uint) mesh.size)
-		.map(cycle)
-		.set(mesh.vertices!M(), mesh.offset_vertex)
-		.set(mesh.indices!M(), mesh.offset_index)
-		.unmap();
-	return buffer;
-}
-
-GpuBufferTransferBuffer prepare(M : GfxMesh!(V, I), V, I)(
-	GpuBufferTransferBuffer buffer,
-	M mesh, bool cycle = false,
-)
-{
-	buffer
-		.create_by_size(cast(uint) mesh.size)
-		.map(cycle)
-		.set(mesh.vertices!M(), mesh.offset_vertex)
-		.set(mesh.indices!M(), mesh.offset_index)
-		.unmap();
-	return buffer;
 }
 
 class GpuTextureTransferBuffer : GpuTransferBuffer!(GpuTextureTransferBuffer)
 {
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		super(device);
 		return;
 	}
 
-	typeof(this) create(const ref GpuTransferBufferCreateInfo create_info)
+	typeof(this) create(const ref GpuTransferBufferCreateInfo create_info) @trusted
 	{
 		super.create_by_info(create_info);
 		return this;
 	}
 
-	typeof(this) create(in size_t size)
+	typeof(this) create(in size_t size) @trusted
 	in (size <= uint.max)
 	{
 		super.create_by_size(cast(uint) size);
 		return this;
 	}
 
-	typeof(this) set(const ref Surface surface)
+	typeof(this) set(const ref Surface surface) nothrow @nogc @trusted
 	in (this !is null)
 	in (this.buffer_handle !is null)
 	{
@@ -288,14 +223,4 @@ class GpuTextureTransferBuffer : GpuTransferBuffer!(GpuTextureTransferBuffer)
 		);
 		return this;
 	}
-}
-
-GpuTextureTransferBuffer prepare(GpuTextureTransferBuffer buffer, Surface surface)
-{
-	buffer
-		.create(surface.size)
-		.map()
-		.set(surface)
-		.unmap();
-	return buffer;
 }

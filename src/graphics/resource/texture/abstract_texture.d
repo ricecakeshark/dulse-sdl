@@ -63,11 +63,11 @@ abstract class GpuAbstractTexture : GpuResource!(GpuAbstractTexture)
 		return true;
 	}
 
-	override abstract GpuAbstractTexture release()
+	override abstract GpuAbstractTexture release() nothrow @nogc @trusted
 	{
 		return this;
 	}
-	
+
 }
 
 uint size_of_format(in GpuTextureFormat format) pure nothrow @nogc @safe

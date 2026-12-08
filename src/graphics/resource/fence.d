@@ -10,7 +10,7 @@ class GpuFence : GpuResource!(GpuFence)
 {
 	private SDL_GPUFence* fence_handle;
 
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		super(device);
 		return;
@@ -21,7 +21,7 @@ class GpuFence : GpuResource!(GpuFence)
 		return;
 	}
 
-	@property SDL_GPUFence* handle()
+	@property SDL_GPUFence* handle() pure nothrow @nogc @safe
 	{
 		return this.fence_handle;
 	}
@@ -33,7 +33,7 @@ class GpuFence : GpuResource!(GpuFence)
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this.device.handle is null)
 		{
@@ -47,13 +47,13 @@ class GpuFence : GpuResource!(GpuFence)
 		return this;
 	}
 
-	bool query()
+	bool query() @trusted
 	{
 		enforce(this.fence_handle !is null);
 		return SDL_QueryGPUFence(this.device.handle, this.fence_handle);
 	}
 
-	typeof(this) wait()
+	typeof(this) wait() @trusted
 	{
 		SDL_WaitForGPUFences(
 			this.device.handle,

@@ -14,7 +14,7 @@ class GpuVertexBuffer : GpuBuffer
 	}
 
 public:
-	typeof(this) create(in size_t count, in size_t stride)
+	typeof(this) create(in size_t count, in size_t stride) @trusted
 	{
 		this._count = count;
 		this._stride = stride;

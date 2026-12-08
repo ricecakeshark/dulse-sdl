@@ -2,6 +2,7 @@ module dulse_sdl.audio.audio_stream;
 
 import dulse.audio;
 import dulse_sdl.audio;
+import dulse_sdl.core.util;
 import sdl.audio;
 import std.exception : enforce;
 
@@ -53,13 +54,13 @@ class AudioStream
 		this.audio_stream_handle = SDL_CreateAudioStream(
 			cast(const SDL_AudioSpec*)&src_spec,
 			cast(const SDL_AudioSpec*)&dst_spec,
-		);
-		enforce(this.audio_stream_handle !is null);
+		)
+			.enforce_sdl();
 		this.get_format(input_format, output_format);
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		SDL_DestroyAudioStream(this.audio_stream_handle);
 		return this;
@@ -79,26 +80,28 @@ class AudioStream
 		return this;
 	}
 
-	typeof(this) get_frequency(out float frequency_ratio)
+	typeof(this) get_frequency(out float frequency_ratio) @trusted
 	{
 		frequency_ratio = SDL_GetAudioStreamFrequencyRatio(this.audio_stream_handle);
-		enforce(frequency_ratio != 0.0f);
+		enforce_sdl(frequency_ratio != 0.0f);
 		return this;
 	}
 	// queue
-	@property int queued()
+	@property int queued() nothrow @nogc @trusted
 	{
 		return SDL_GetAudioStreamQueued(this.audio_stream_handle);
 	}
 
-	typeof(this) get_queued(out int queued_size)
+	typeof(this) get_queued(out int queued_size) @trusted
 	{
 		queued_size = SDL_GetAudioStreamQueued(this.audio_stream_handle);
-		enforce(queued_size != -1);
+		enforce_sdl(queued_size != -1);
 		return this;
 	}
 
-	typeof(this) set_format(in SdlAudioSpec src_spec, in SdlAudioSpec dst_spec) @trusted
+	typeof(this) set_format(
+		in SdlAudioSpec src_spec, in SdlAudioSpec dst_spec
+	) nothrow @nogc @trusted
 	in (this.is_valid)
 	{
 		last_result = SDL_SetAudioStreamFormat(
@@ -109,69 +112,70 @@ class AudioStream
 		return this;
 	}
 
-	typeof(this) set_frequency(in float ratio)
+	typeof(this) set_frequency(in float ratio) nothrow @nogc @trusted
 	{
 		last_result = SDL_SetAudioStreamFrequencyRatio(this.audio_stream_handle, ratio);
 		return this;
 	}
 	// gain
-	@property float gain()
+	@property float gain() @trusted
 	{
 		float gain;
 		gain = SDL_GetAudioStreamGain(this.audio_stream_handle);
-		enforce(gain != -1.0f);
+		enforce_sdl(gain != -1.0f);
 		return gain;
 	}
 
-	typeof(this) get_gain(out float gain)
+	typeof(this) get_gain(out float gain) @trusted
 	{
 		gain = SDL_GetAudioStreamGain(this.audio_stream_handle);
-		enforce(gain != -1.0f);
+		enforce_sdl(gain != -1.0f);
 		return this;
 	}
 
-	typeof(this) set_gain(float gain)
+	typeof(this) set_gain(float gain) @trusted
 	in (this.is_valid)
 	in (gain >= 0.0f && gain <= 1.5f)
 	{
-		last_result = SDL_SetAudioStreamGain(
+		SDL_SetAudioStreamGain(
 			this.audio_stream_handle,
 			gain,
-		);
+		).expect_sdl();
 		return this;
 	}
 
-	typeof(this) clear()
+	typeof(this) clear() nothrow @nogc @trusted
 	in (this.is_valid)
 	{
-		last_result = SDL_ClearAudioStream(this.audio_stream_handle);
+		SDL_ClearAudioStream(this.audio_stream_handle)
+			.expect_sdl();
 		return this;
 	}
 	// bind
-	SDL_AudioDeviceID device_id()
+	SDL_AudioDeviceID device_id() nothrow @nogc @trusted
 	in (this.is_valid)
 	{
 		return SDL_GetAudioStreamDevice(this.audio_stream_handle);
 	}
 
-	typeof(this) get_binded(out SDL_AudioDeviceID device_id)
+	typeof(this) get_binded(out SDL_AudioDeviceID device_id) nothrow @nogc @trusted
 	{
 		device_id = SDL_GetAudioStreamDevice(this.audio_stream_handle);
 		return this;
 	}
 
-	typeof(this) unbind()
+	typeof(this) unbind() nothrow @nogc @trusted
 	in (this.is_valid)
 	{
 		SDL_UnbindAudioStream(this.audio_stream_handle);
 		return this;
 	}
 	// data
-	typeof(this) get(Type)(out Type[] data)
+	typeof(this) get(Type)(out Type[] data) nothrow @nogc @trusted
 	in (this.is_valid)
 	{
-		float* buffer_ptr;
-		int len;
+		scope float* buffer_ptr;
+		scope int len;
 		SDL_GetAudioStreamData(this.audio_stream_handle, buffer_ptr, len);
 		data = cast(Type[]) buffer_ptr[0 .. len];
 		return this;
@@ -190,23 +194,25 @@ class AudioStream
 		return this;
 	}
 
-	typeof(this) flush()
+	typeof(this) flush() nothrow @nogc @trusted
 	in (this.is_valid)
 	{
-		last_result = SDL_FlushAudioStream(this.audio_stream_handle);
-		enforce(last_result == true);
+		SDL_FlushAudioStream(this.audio_stream_handle)
+			.expect_sdl();
 		return this;
 	}
 
-	typeof(this) resume()
+	typeof(this) resume() nothrow @nogc @trusted
 	{
-		last_result = SDL_ResumeAudioStreamDevice(this.audio_stream_handle);
+		last_result = SDL_ResumeAudioStreamDevice(this.audio_stream_handle)
+			.expect_sdl();
 		return this;
 	}
 
-	typeof(this) pause()
+	typeof(this) pause() nothrow @nogc @trusted
 	{
-		last_result = SDL_PauseAudioStreamDevice(this.audio_stream_handle);
+		last_result = SDL_PauseAudioStreamDevice(this.audio_stream_handle)
+			.expect_sdl();
 		return this;
 	}
 

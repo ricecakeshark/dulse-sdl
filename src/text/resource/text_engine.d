@@ -18,27 +18,27 @@ abstract class AbstractTextEngine
 
 class GpuTextEngine : AbstractTextEngine
 {
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		this.device = device;
 		return;
 	}
 
-	typeof(this) create()
+	typeof(this) create() @trusted
 	{
 		this.text_engine_handle = TTF_CreateGPUTextEngine(device.handle);
 		enforce(text_engine_handle !is null);
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		TTF_DestroyGPUTextEngine(this.text_engine_handle);
 		this.text_engine_handle = null;
 		return this;
 	}
 
-	typeof(this) set(in TextEngineWinding winding)
+	typeof(this) set(in TextEngineWinding winding) nothrow @nogc @trusted
 	{
 		TTF_SetGPUTextEngineWinding(this.handle, cast(TTF_GPUTextEngineWinding) winding);
 		return this;
@@ -47,20 +47,20 @@ class GpuTextEngine : AbstractTextEngine
 
 class SurfaceTextEngine : AbstractTextEngine
 {
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		this.device = device;
 		return;
 	}
 
-	typeof(this) create()
+	typeof(this) create() @trusted
 	{
 		this.text_engine_handle = TTF_CreateSurfaceTextEngine();
 		enforce(text_engine_handle !is null);
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		TTF_DestroySurfaceTextEngine(this.text_engine_handle);
 		this.text_engine_handle = null;

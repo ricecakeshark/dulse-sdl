@@ -1,6 +1,6 @@
 module dulse_sdl.core.sdl.sdl;
 
-import sdl.init,sdl.version_;
+import sdl.init, sdl.version_;
 import dulse.core;
 import dulse_sdl.core;
 
@@ -11,25 +11,25 @@ class LibrarySDL
 	Ver3 compiled_version;
 	Ver3 linked_version;
 
-	this()
+	this() pure nothrow @nogc @safe
 	{
 		return;
 	}
 
-	void initialize()
+	void initialize() nothrow @nogc @trusted
 	{
 		SDL_Init(init_flags).catch_sdl_error();
 		get_version();
 		return;
 	}
 
-	void finalize()
+	void finalize() nothrow @nogc @trusted
 	{
 		SDL_Quit();
 		return;
 	}
 
-	void get_version()
+	void get_version() nothrow @nogc @trusted
 	{
 		compiled_version = from_sdl_version(SDL_VERSION);
 		linked_version = from_sdl_version(SDL_GetVersion());

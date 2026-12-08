@@ -31,7 +31,7 @@ class GpuGraphicsPipeline : GpuResource!(GpuGraphicsPipeline)
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this.pipeline_handle is null || this.device.handle is null)
 		{

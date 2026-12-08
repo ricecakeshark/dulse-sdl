@@ -11,7 +11,7 @@ class GpuSampler : GpuResource!(GpuSampler)
 {
 	SDL_GPUSampler* sampler_handle;
 
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		super(device);
 		return;
@@ -27,7 +27,7 @@ class GpuSampler : GpuResource!(GpuSampler)
 		return this.sampler_handle;
 	}
 
-	@property bool is_valid() const pure nothrow @nogc @safe
+	@property bool is_valid() pure nothrow @nogc @safe
 	{
 		return (this.sampler_handle !is null);
 	}
@@ -43,7 +43,7 @@ class GpuSampler : GpuResource!(GpuSampler)
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (
 			(this.device is null || this is null) ||

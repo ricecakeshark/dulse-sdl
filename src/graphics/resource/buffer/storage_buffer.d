@@ -32,7 +32,7 @@ public:
 	typeof(this) create(
 		in size_t size,
 		in GpuBufferUsageFlags flags = GpuBufferUsageFlags.graphics_storage_read,
-	)
+	) @trusted
 	in (this !is null)
 	{
 		this._capacity = size;

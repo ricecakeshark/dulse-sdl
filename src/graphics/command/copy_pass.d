@@ -35,7 +35,7 @@ struct GpuCopyPass
 		return this.pass_handle;
 	}
 
-	ref typeof(this) begin() return
+	ref typeof(this) begin() return nothrow @nogc @trusted
 	in (command_buffer.handle !is null)
 	{
 		this.pass_handle = SDL_BeginGPUCopyPass(this.command_buffer.handle);

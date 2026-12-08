@@ -12,14 +12,14 @@ final class GpuSwapchainTexture : GpuAbstractTexture
 {
 	Window window;
 
-	this(GpuDevice device, Window window)
+	this(GpuDevice device, Window window) pure nothrow @nogc @safe
 	{
 		super(device);
 		this.window = window;
 		return;
 	}
 
-	typeof(this) acquire(GpuCommandBuffer command_buffer)
+	typeof(this) acquire(GpuCommandBuffer command_buffer) @trusted
 	{
 		SDL_WaitAndAcquireGPUSwapchainTexture(
 			command_buffer.handle,
@@ -33,7 +33,7 @@ final class GpuSwapchainTexture : GpuAbstractTexture
 		return this;
 	}
 
-	override typeof(this) release()
+	override typeof(this) release() nothrow @nogc @safe
 	{
 		this.texture_handle = null;
 		return this;
@@ -42,7 +42,7 @@ final class GpuSwapchainTexture : GpuAbstractTexture
 	typeof(this) set(
 		in GpuSwapchainComposition composition,
 		in GpuPresentMode present_mode = GpuPresentMode.immediate,
-	)
+	) @trusted
 	in (this.device.is_valid)
 	in (this.window.is_valid)
 	{
@@ -56,7 +56,7 @@ final class GpuSwapchainTexture : GpuAbstractTexture
 		return this;
 	}
 
-	GpuTextureFormat get_format()
+	GpuTextureFormat get_format() nothrow @nogc @trusted
 	in (this.device.is_valid)
 	in (this.window.is_valid)
 	{
@@ -65,7 +65,7 @@ final class GpuSwapchainTexture : GpuAbstractTexture
 		);
 	}
 
-	bool get_composition(in GpuSwapchainComposition composition)
+	bool get_composition(in GpuSwapchainComposition composition) nothrow @nogc @trusted
 	in (this.device.is_valid)
 	in (this.window.is_valid)
 	{

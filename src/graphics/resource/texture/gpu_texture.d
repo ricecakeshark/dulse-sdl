@@ -10,7 +10,7 @@ import std.string : toStringz;
 
 class GpuTexture : GpuAbstractTexture
 {
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		super(device);
 		return;
@@ -40,7 +40,7 @@ class GpuTexture : GpuAbstractTexture
 		return this;
 	}
 
-	override typeof(this) release()
+	override typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this.texture_handle is null || this.device.handle is null)
 		{
@@ -54,7 +54,7 @@ class GpuTexture : GpuAbstractTexture
 
 class GpuRefTexture : GpuAbstractTexture
 {
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		super(device);
 		return;
@@ -65,19 +65,19 @@ class GpuRefTexture : GpuAbstractTexture
 		return;
 	}
 
-	override typeof(this) release()
+	override typeof(this) release() nothrow @nogc @trusted
 	{
 		this.texture_handle = null;
 		return this;
 	}
 
-	typeof(this) refer(SDL_GPUTexture* texture_ref)
+	typeof(this) refer(SDL_GPUTexture* texture_ref) pure nothrow @nogc @safe
 	{
 		this.texture_handle = texture_ref;
 		return this;
 	}
 
-	typeof(this) unrefer()
+	typeof(this) unrefer() pure nothrow @nogc @safe
 	{
 		this.texture_handle = null;
 		return this;

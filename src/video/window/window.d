@@ -24,7 +24,7 @@ class Window
 		return this.window_handle;
 	}
 
-	typeof(this) create(in int width, in int height, in string title)
+	typeof(this) create(in int width, in int height, in string title) @trusted
 	in (this.handle is null)
 	{
 		this.window_handle = SDL_CreateWindow(
@@ -37,7 +37,7 @@ class Window
 		return this;
 	}
 
-	typeof(this) release() @trusted
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this.window_handle is null)
 		{

@@ -44,7 +44,7 @@ abstract class GpuShader(Derived) : GpuResource!(GpuShader)
 		return cast(Derived) this;
 	}
 
-	Derived release()
+	Derived release() nothrow @nogc @trusted
 	{
 		if (this.shader_handle is null || this.device.handle is null)
 		{
@@ -58,7 +58,7 @@ abstract class GpuShader(Derived) : GpuResource!(GpuShader)
 
 final class GpuVertexShader : GpuShader!(GpuVertexShader)
 {
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		super(device);
 		return;
@@ -67,7 +67,7 @@ final class GpuVertexShader : GpuShader!(GpuVertexShader)
 	typeof(this) create(
 		ShaderFile shader_file,
 		in GpuShaderArguments shader_args
-	)
+	) @trusted
 	{
 		GpuShaderCreateInfo shader_create_info = GpuShaderCreateInfo(
 			shader_file,
@@ -80,7 +80,7 @@ final class GpuVertexShader : GpuShader!(GpuVertexShader)
 
 final class GpuFragmentShader : GpuShader!(GpuVertexShader)
 {
-	this(GpuDevice device)
+	this(GpuDevice device) pure nothrow @nogc @safe
 	{
 		super(device);
 		return;
@@ -89,7 +89,7 @@ final class GpuFragmentShader : GpuShader!(GpuVertexShader)
 	typeof(this) create(
 		ShaderFile shader_file,
 		in GpuShaderArguments shader_args
-	)
+	) @trusted
 	{
 		GpuShaderCreateInfo shader_create_info = GpuShaderCreateInfo(
 			shader_file,
@@ -108,7 +108,7 @@ struct ShaderFile
 	public string entry_point;
 	public ubyte[] code;
 
-	this(string file_name, in GpuShaderFormat backend_formats)
+	this(string file_name, in GpuShaderFormat backend_formats) @trusted
 	{
 		scope string path_to_shader;
 		scope string shader_ext;

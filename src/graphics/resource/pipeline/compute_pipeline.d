@@ -24,7 +24,7 @@ class GpuComputePipeline : GpuResource!(GpuComputePipeline)
 		return;
 	}
 
-	int[3] dispatch_size(int[3] screen_size...) const pure nothrow @nogc @safe
+	int[3] dispatch_size(int[3] screen_size...) pure nothrow @nogc @safe
 	{
 		return [
 			devide_ceil(screen_size[0], local_size[0]),
@@ -51,7 +51,7 @@ class GpuComputePipeline : GpuResource!(GpuComputePipeline)
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		if (this.pipeline_handle is null || this.device.handle is null)
 		{

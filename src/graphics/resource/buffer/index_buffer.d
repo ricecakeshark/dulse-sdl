@@ -24,7 +24,7 @@ public:
 	typeof(this) create(
 		in size_t count,
 		in GpuIndexElementSize element_size = GpuIndexElementSize._32bit
-	)
+	) @trusted
 	{
 		this._element_size = element_size;
 		final switch (element_size)

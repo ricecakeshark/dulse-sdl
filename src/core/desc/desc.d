@@ -1,6 +1,6 @@
 module dulse_sdl.core.desc.desc;
 
-import bindbc.sdl;
+import sdl.version_;
 import dulse.core.data;
 
 Ver3 from_sdl_version(in int sdl_version) pure nothrow @nogc @safe

@@ -9,25 +9,25 @@ class LibrarySDLImage
 	Ver3 compiled_version;
 	Ver3 linked_version;
 
-	this()
+	this() pure nothrow @nogc @safe
 	{
 		return;
 	}
 
-	void initialize()
+	void initialize() nothrow @nogc @trusted
 	{
 		// no need IMG_Init() and more
 		get_version();
 		return;
 	}
 
-	void finalize()
+	void finalize() nothrow @nogc @trusted
 	{
 		// no need something
 		return;
 	}
 
-	void get_version()
+	void get_version() nothrow @nogc @trusted
 	{
 		compiled_version = from_sdl_version(SDL_IMAGE_VERSION);
 		linked_version = from_sdl_version(IMG_Version());

@@ -59,7 +59,7 @@ public:
 		return this._window;
 	}
 
-	typeof(this) acquire_buffer()
+	typeof(this) acquire_buffer() @trusted
 	in (this.device !is null)
 	in (this.device.handle !is null)
 	{
@@ -78,7 +78,7 @@ public:
 		return this;
 	}
 	// submit command buffer
-	typeof(this) submit()
+	typeof(this) submit() @trusted
 	in (this.handle !is null)
 	{
 		SDL_SubmitGPUCommandBuffer(this.command_buffer_handle)
@@ -190,7 +190,7 @@ public:
 	typeof(this) push_compute(TypeList...)(
 		in uint first_slot = 0,
 		TypeList compute_uniform_list,
-	) 
+	) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		foreach (uint index, uniform; compute_uniform_list)
@@ -204,7 +204,7 @@ public:
 	}
 	// blit texture. (no need beginned ~~~_pass)
 	alias blit = blit_texture;
-	typeof(this) blit_texture(in GpuBlitInfo info) nothrow @trusted
+	typeof(this) blit_texture(in GpuBlitInfo info) nothrow @nogc @trusted
 	in (this.handle !is null)
 	{
 		SDL_BlitGPUTexture(this.handle, cast(SDL_GPUBlitInfo*)&info);

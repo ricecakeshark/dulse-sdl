@@ -31,23 +31,23 @@ struct AudioTag
 		return (this.mixer !is null && this.mixer.is_valid);
 	}
 
-
 	@property string name() pure nothrow @nogc @safe
 	{
 		return this.tag_name;
 	}
-	@property float gain()
+
+	@property float gain() pure nothrow @nogc @safe
 	{
 		return this._gain;
 	}
 
-	@property float gain(float gain)
+	@property float gain(float gain) nothrow @trusted
 	{
 		this._gain = gain;
 		return MIX_SetTagGain(this.mixer.handle, this.tag_name.toStringz(), gain);
 	}
 
-	typeof(this) play()
+	typeof(this) play() @trusted
 	{
 		if (expect(this.is_valid, "cannot play with tag"))
 		{
@@ -58,7 +58,7 @@ struct AudioTag
 		return this;
 	}
 
-	typeof(this) stop(long fade_out_ms = 0)
+	typeof(this) stop(long fade_out_ms = 0) @trusted
 	{
 		if (expect(this.is_valid, "cannot stop with tag"))
 		{
@@ -69,7 +69,7 @@ struct AudioTag
 		return this;
 	}
 
-	typeof(this) pause()
+	typeof(this) pause() @trusted
 	{
 		if (expect(this.is_valid, "cannot pause with tag"))
 		{
@@ -80,7 +80,7 @@ struct AudioTag
 		return this;
 	}
 
-	typeof(this) resume()
+	typeof(this) resume() @trusted
 	{
 		if (expect(this.is_valid, "cannot resume with tag"))
 		{

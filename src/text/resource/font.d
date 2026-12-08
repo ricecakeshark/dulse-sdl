@@ -17,7 +17,7 @@ class TextFont
 		return this.font_handle;
 	}
 
-	typeof(this) create(in string font_uri, in float font_size)
+	typeof(this) create(in string font_uri, in float font_size) @trusted
 	{
 		enforce(font_uri.exists, "font file not exist");
 		font_handle = TTF_OpenFont(toStringz(font_uri), font_size);
@@ -25,32 +25,32 @@ class TextFont
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		TTF_CloseFont(this.font_handle);
 		this.font_handle = null;
 		return this;
 	}
 
-	string style_name()
+	string style_name() nothrow @trusted
 	in (this.font_handle !is null)
 	{
-		return TTF_GetFontStyleName(this.font_handle).fromStringz().idup;
+		return TTF_GetFontStyleName(this.font_handle).fromStringz().dup;
 	}
 
-	string family_name()
+	string family_name() nothrow @trusted
 	in (this.font_handle !is null)
 	{
-		return TTF_GetFontFamilyName(this.font_handle).fromStringz().idup;
+		return TTF_GetFontFamilyName(this.font_handle).fromStringz().dup;
 	}
 
 	// font wrap align
-	@property TextAlign wrap_align()
+	@property TextAlign wrap_align() nothrow @nogc @trusted
 	{
 		return cast(TextAlign) TTF_GetFontWrapAlignment(this.font_handle);
 	}
 
-	typeof(this) set(in TextAlign font_align)
+	typeof(this) set(in TextAlign font_align) nothrow @nogc @trusted
 	{
 		TTF_SetFontWrapAlignment(
 			this.font_handle, cast(TTF_HorizontalAlignment) font_align
@@ -58,53 +58,53 @@ class TextFont
 		return this;
 	}
 	// Direction
-	@property TextDirection direction()
+	@property TextDirection direction() nothrow @nogc @trusted
 	{
 		return cast(TextDirection) TTF_GetFontDirection(this.font_handle);
 	}
 
-	typeof(this) set(in TextDirection font_direction)
+	typeof(this) set(in TextDirection font_direction) nothrow @nogc @trusted
 	{
 		TTF_SetFontDirection(this.font_handle, cast(TTF_Direction) font_direction)
 			.catch_sdl_error();
 		return this;
 	}
 	// Hinting
-	@property FontHinting hinting()
+	@property FontHinting hinting() nothrow @nogc @trusted
 	{
 		return cast(FontHinting) TTF_GetFontHinting(this.font_handle);
 	}
 
-	typeof(this) set(in FontHinting font_hinting)
+	typeof(this) set(in FontHinting font_hinting) nothrow @nogc @trusted
 	{
 		TTF_SetFontHinting(this.font_handle, cast(TTF_HintingFlags) font_hinting);
 		return this;
 	}
 	// SDF
-	@property bool SDF()
+	@property bool SDF() nothrow @nogc @trusted
 	{
 		return TTF_GetFontSDF(this.font_handle);
 	}
 
-	typeof(this) set_SDF(in bool mode_SDF = true)
+	typeof(this) set_SDF(in bool mode_SDF = true) nothrow @nogc @trusted
 	{
 		TTF_SetFontSDF(this.font_handle, mode_SDF)
 			.catch_sdl_error();
 		return this;
 	}
 	// Size
-	@property float size()
+	@property float size() nothrow @nogc @trusted
 	{
 		return cast(FontHinting) TTF_GetFontSize(this.font_handle);
 	}
 
-	typeof(this) get_size(out float size)
+	typeof(this) get_size(out float size) nothrow @nogc @trusted
 	{
 		size = TTF_GetFontSize(this.font_handle);
 		return this;
 	}
 
-	typeof(this) set_size(in float font_size)
+	typeof(this) set_size(in float font_size) nothrow @nogc @trusted
 	{
 		TTF_SetFontSize(this.font_handle, font_size)
 			.catch_sdl_error();
@@ -122,12 +122,12 @@ class TextFont
 	}
 
 	// Style
-	@property FontStyle style()
+	@property FontStyle style() nothrow @nogc @trusted
 	{
 		return cast(FontStyle) TTF_GetFontStyle(this.font_handle);
 	}
 
-	typeof(this) set(in FontStyle font_style)
+	typeof(this) set(in FontStyle font_style) nothrow @nogc @trusted
 	{
 		TTF_SetFontStyle(this.font_handle, font_style);
 		return this;

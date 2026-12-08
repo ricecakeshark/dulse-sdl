@@ -49,17 +49,17 @@ class Surface
 		return cast(SdlPixelFormat) this.surface_handle.format;
 	}
 
-	@property void* data_ptr()
+	@property void* data_ptr() pure nothrow @nogc @safe
 	{
 		return this.surface_handle.pixels;
 	}
 
-	@property inout(size_t) size() inout nothrow @nogc
+	@property inout(size_t) size() inout nothrow @nogc @safe
 	{
 		return (this.width * this.height * this.format_detail.bytes_per_pixel);
 	}
 
-	@property SurfaceFlags flag()
+	@property SurfaceFlags flag() pure nothrow @nogc @safe
 	{
 		return cast(SurfaceFlags) this.surface_handle.flags;
 	}
@@ -86,7 +86,7 @@ class Surface
 		return this;
 	}
 
-	typeof(this) load_for_gpu(in string file_uri)
+	typeof(this) load_for_gpu(in string file_uri) @trusted
 	in (this.surface_handle is null)
 	{
 		enforce(isFile(file_uri), "the file is not exsist");
@@ -105,7 +105,7 @@ class Surface
 		return this;
 	}
 
-	typeof(this) release()
+	typeof(this) release() nothrow @nogc @trusted
 	{
 		SDL_DestroySurface(this.surface_handle);
 		this.surface_handle = null;
@@ -162,9 +162,9 @@ class Surface
 	}
 
 protected:
-	PixelFormatDetail format_detail() const nothrow @nogc
+	PixelFormatDetail format_detail() const return nothrow @nogc @trusted
 	{
-		scope const(SDL_PixelFormatDetails)* format;
+		const(SDL_PixelFormatDetails)* format;
 		format = SDL_GetPixelFormatDetails(this.surface_handle.format);
 		return cast(PixelFormatDetail)(*format);
 	}
