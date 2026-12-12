@@ -95,6 +95,25 @@ public:
 		this.command_buffer_handle = null;
 		return this;
 	}
+	// debug label
+	// insert debug label
+	typeof(this) insert(string text) nothrow @trusted
+	{
+		SDL_InsertGPUDebugLabel(this.handle, toStringz(text));
+		return this;
+	}
+	// push debug label
+	typeof(this) push(string name) nothrow @trusted
+	{
+		SDL_PushGPUDebugGroup(this.handle, toStringz(name));
+		return this;
+	}
+	// pop out last label
+	typeof(this) pop() nothrow @nogc @trusted
+	{
+		SDL_PopGPUDebugGroup(this.handle,);
+		return this;
+	}
 
 	alias push_vert = push_vertex;
 	// push single uniform to render_pass
@@ -208,24 +227,6 @@ public:
 	in (this.handle !is null)
 	{
 		SDL_BlitGPUTexture(this.handle, cast(SDL_GPUBlitInfo*)&info);
-		return this;
-	}
-
-	typeof(this) insert(string text) nothrow @trusted
-	{
-		SDL_InsertGPUDebugLabel(this.handle, toStringz(text));
-		return this;
-	}
-
-	typeof(this) push(string name) nothrow @trusted
-	{
-		SDL_PushGPUDebugGroup(this.handle, toStringz(name));
-		return this;
-	}
-
-	typeof(this) pop() nothrow @nogc @trusted
-	{
-		SDL_PopGPUDebugGroup(this.handle,);
 		return this;
 	}
 }
