@@ -2,8 +2,8 @@ module dulse_sdl.mixer.resource.track;
 
 import sdl.audio, sdl.properties;
 import sdl_mixer;
-import dulse.core.util;
-import dulse.math.linalg.vector;
+import dulse_core.core.util;
+import dulse_core.math.linalg.vector;
 import dulse_sdl.core.util;
 import dulse_sdl.mixer;
 import std.exception : enforce;

@@ -2,7 +2,7 @@ module dulse_sdl.mixer.resource.tag;
 
 import dulse_sdl.mixer.resource;
 import dulse_sdl.core.util;
-import dulse.core.util;
+import dulse_core.core.util;
 import sdl_mixer, sdl.properties;
 import std.string : toStringz;
 

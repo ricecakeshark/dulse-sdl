@@ -1,6 +1,6 @@
 module dulse_sdl.audio.audio_stream;
 
-import dulse.audio;
+import dulse_core.audio;
 import dulse_sdl.audio;
 import dulse_sdl.core.util;
 import sdl.audio;

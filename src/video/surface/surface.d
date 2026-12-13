@@ -2,7 +2,7 @@ module dulse_sdl.video.surface.surface;
 
 import sdl.blendmode, sdl.pixels, sdl.surface;
 import sdl_image;
-import dulse.core.data;
+import dulse_core.core.data;
 import dulse_sdl.video.surface;
 
 import std.string : toStringz;

@@ -1,7 +1,7 @@
 module dulse_sdl.core.sdl.sdl;
 
 import sdl.init, sdl.version_;
-import dulse.core;
+import dulse_core.core;
 import dulse_sdl.core;
 
 class LibrarySDL

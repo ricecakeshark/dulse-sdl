@@ -2,8 +2,8 @@ module dulse_sdl.graphics.desc.sdl_gpu_struct;
 
 import sdl.gpu;
 import sdl.properties;
-import dulse.core.data;
-import dulse.graphics;
+import dulse_core.core.data;
+import dulse_core.graphics;
 import dulse_sdl.graphics.desc;
 import dulse_sdl.graphics.resource;
 import dulse_sdl.video.surface.desc : SdlFlipMode;

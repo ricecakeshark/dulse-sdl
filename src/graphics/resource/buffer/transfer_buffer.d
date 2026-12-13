@@ -1,8 +1,8 @@
 module dulse_sdl.graphics.resource.buffer.transfer_buffer;
 
 import sdl.gpu;
-import dulse.core.meta;
-import dulse.graphics.resource;
+import dulse_core.core.meta;
+import dulse_core.graphics.resource;
 import dulse_sdl.graphics.core;
 import dulse_sdl.graphics.desc;
 import dulse_sdl.graphics.resource;

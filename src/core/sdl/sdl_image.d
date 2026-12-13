@@ -1,7 +1,7 @@
 module dulse_sdl.core.sdl.sdl_image;
 
 import sdl_image;
-import dulse.core.data.version_;
+import dulse_core.core.data.version_;
 import dulse_sdl.core.desc;
 
 class LibrarySDLImage

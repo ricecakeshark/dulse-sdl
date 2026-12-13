@@ -1,6 +1,6 @@
 module dulse_sdl.text.resource.text;
 
-import dulse.core;
+import dulse_core.core;
 import dulse_sdl.core.util;
 import dulse_sdl.text;
 import dulse_sdl.video.surface;

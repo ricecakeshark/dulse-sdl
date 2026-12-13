@@ -1,7 +1,7 @@
 module dulse_sdl.graphics.resource.buffer.draw_buffer;
 
 import sdl.gpu;
-import dulse.graphics.resource.draw_command;
+import dulse_core.graphics.resource.draw_command;
 import dulse_sdl.graphics.core;
 import dulse_sdl.graphics.desc;
 import dulse_sdl.graphics.resource.buffer;

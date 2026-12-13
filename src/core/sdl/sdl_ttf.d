@@ -1,7 +1,7 @@
 module dulse_sdl.core.sdl.sdl_ttf;
 
 import sdl_ttf;
-import dulse.core;
+import dulse_core.core;
 import dulse_sdl.core;
 
 class LibrarySDLTTF

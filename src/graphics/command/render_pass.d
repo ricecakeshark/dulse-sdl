@@ -3,7 +3,7 @@ module dulse_sdl.graphics.command.render_pass;
 import sdl.gpu;
 import sdl.rect;
 
-import dulse.math.geometry;
+import dulse_core.math.geometry;
 import dulse_sdl.graphics.command;
 import dulse_sdl.graphics.desc;
 import dulse_sdl.graphics.resource;

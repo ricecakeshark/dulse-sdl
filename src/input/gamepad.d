@@ -1,8 +1,8 @@
 module dulse_sdl.input.gamepad;
 
-import dulse.input;
-import dulse.math : Vec1;
-import dulse.core.container.ring_buffer;
+import dulse_core.input;
+import dulse_core.math : Vec1;
+import dulse_core.core.container.ring_buffer;
 import std.exception : enforce;
 import sdl.gamepad, sdl.joystick;
 import std.conv : to;

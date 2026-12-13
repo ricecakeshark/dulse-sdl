@@ -1,6 +1,6 @@
 module dulse_sdl.audio.desc;
 
-import dulse.audio.desc;
+import dulse_core.audio.desc;
 import sdl.audio;
 
 struct SdlAudioSpec

@@ -1,9 +1,9 @@
 module dulse_sdl.input.keyboard;
 
-import dulse.core.container.ring_buffer;
-import dulse.input.device.keyboard;
-import dulse.input.event.event;
-import dulse.input.state.keyboard;
+import dulse_core.core.container.ring_buffer;
+import dulse_core.input.device.keyboard;
+import dulse_core.input.event.event;
+import dulse_core.input.state.keyboard;
 import sdl.keyboard;
 
 void catch_up(ref KeyboardState state) nothrow @safe

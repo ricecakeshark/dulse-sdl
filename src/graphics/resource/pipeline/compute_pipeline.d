@@ -1,7 +1,7 @@
 module dulse_sdl.graphics.resource.pipeline.compute_pipeline;
 
 import sdl.gpu;
-import dulse.math;
+import dulse_core.math;
 import dulse_sdl.graphics.core;
 import dulse_sdl.graphics.desc;
 import dulse_sdl.graphics.resource;

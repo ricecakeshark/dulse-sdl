@@ -1,10 +1,10 @@
 module dulse_sdl.mixer.resource.audio;
 
-import dulse.audio.desc;
+import dulse_core.audio.desc;
 import dulse_sdl.audio.desc;
 import dulse_sdl.mixer;
 import dulse_sdl.core.util;
-import dulse.core.util;
+import dulse_core.core.util;
 import sdl.audio;
 import sdl_mixer;
 import std.exception : enforce;

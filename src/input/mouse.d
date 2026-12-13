@@ -1,7 +1,7 @@
 module dulse_sdl.input.mouse;
 
-import dulse.input.device.mouse;
-import dulse.input.state.mouse;
+import dulse_core.input.device.mouse;
+import dulse_core.input.state.mouse;
 import sdl.mouse : SDL_GetMouseState, SDL_MouseButtonFlags;
 
 void catch_up(out MouseState) nothrow @nogc @trusted

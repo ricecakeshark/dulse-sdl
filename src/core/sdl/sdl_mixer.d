@@ -1,7 +1,7 @@
 module dulse_sdl.core.sdl.sdl_mixer;
 
 import sdl_mixer;
-import dulse.core.data.version_;
+import dulse_core.core.data.version_;
 import dulse_sdl.core;
 
 class LibrarySDLMixer

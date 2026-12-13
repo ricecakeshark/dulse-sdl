@@ -1,9 +1,9 @@
 module dulse_sdl.mixer.resource.mixer;
 
-import dulse.audio.desc;
+import dulse_core.audio.desc;
 import dulse_sdl.audio.desc;
 import dulse_sdl.mixer;
-import dulse.core.util;
+import dulse_core.core.util;
 import dulse_sdl.core.util;
 import sdl.audio, sdl.properties;
 import sdl_mixer;
