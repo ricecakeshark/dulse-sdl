@@ -1,4 +1,7 @@
 module dulse_sdl.text;
 
-public import dulse_sdl.text.desc;
-public import dulse_sdl.text.resource;
+public
+{
+	import dulse_sdl.text.desc;
+	import dulse_sdl.text.resource;
+}

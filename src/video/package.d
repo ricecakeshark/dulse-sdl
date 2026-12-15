@@ -1,4 +1,7 @@
 module dulse_sdl.video;
 
-public import dulse_sdl.video.window;
-public import dulse_sdl.video.surface;
+public
+{
+	import dulse_sdl.video.window;
+	import dulse_sdl.video.surface;
+}

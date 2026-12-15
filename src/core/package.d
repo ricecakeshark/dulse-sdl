@@ -1,5 +1,8 @@
 module dulse_sdl.core;
 
-public import dulse_sdl.core.desc;
-public import dulse_sdl.core.sdl;
-public import dulse_sdl.core.util;
+public
+{
+	import dulse_sdl.core.desc;
+	import dulse_sdl.core.sdl;
+	import dulse_sdl.core.util;
+}
