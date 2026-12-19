@@ -1,8 +1,9 @@
 module dulse_sdl.video.surface.surface;
 
-import sdl.blendmode, sdl.pixels, sdl.surface;
+import sdl.blendmode, sdl.iostream, sdl.pixels, sdl.surface;
 import sdl_image;
 import dulse_core.core.data;
+import dulse_sdl.core.util;
 import dulse_sdl.video.surface;
 
 import std.string : toStringz;
@@ -83,6 +84,15 @@ class Surface
 		this.surface_handle = IMG_Load(file_uri.toStringz());
 		//this.surface_handle = SDL_LoadBMP(file_uri.toStringz());
 		enforce(this.surface_handle !is null);
+		return this;
+	}
+
+	typeof(this) load_buffer(ubyte[] data,) nothrow @nogc @trusted
+	{
+		auto stream = SDL_IOFromConstMem(&data[0], data.length);
+		expect_sdl(stream !is null);
+		this.surface_handle = IMG_Load_IO(stream, true);
+		expect_sdl(this.surface_handle !is null);
 		return this;
 	}
 
