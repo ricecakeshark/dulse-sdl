@@ -6,7 +6,7 @@ import std.array : join;
 import std.exception : enforce;
 import std.file : isFile, read;
 import std.format : format;
-import std.path : extension;
+import std.path : buildPath, extension;
 import std.string : fromStringz, toStringz;
 
 immutable shader_dir = "shader";
@@ -102,53 +102,62 @@ final class GpuFragmentShader : GpuShader!(GpuVertexShader)
 
 struct ShaderFile
 {
-	public string shader_uri;
 	GpuShaderFormat frontend_format = GpuShaderFormat.invalid;
 	GpuShaderStage shader_stage;
 	public string entry_point;
 	public ubyte[] code;
 
-	this(string file_name, in GpuShaderFormat backend_formats) @trusted
+	this(string file_name, in GpuShaderFormat backend_formats) @safe
 	{
+		this.code = read_shader_binary(build_shader_path(file_name, backend_formats));
+		return;
+	}
+
+	this(
+		ubyte[] code,
+		GpuShaderFormat frontend_format,
+		GpuShaderStage shader_stage,
+		string entry_point = "main",
+	) @safe
+	{
+		this.code = code;
+		this.frontend_format = frontend_format;
+		this.shader_stage = shader_stage;
+		this.entry_point = entry_point;
+		return;
+	}
+
+	string build_shader_path(string file_name, in GpuShaderFormat backend_formats) @trusted
+	{
+		scope string shader_uri;
 		scope string path_to_shader;
 		scope string shader_ext;
 		if (backend_formats & GpuShaderFormat.spirv)
 		{
-			path_to_shader = [shader_dir, build_dir, spirv_dir].join("/");
+			path_to_shader = buildPath(shader_dir, build_dir, spirv_dir);
 			shader_ext = ".spv";
 			frontend_format = GpuShaderFormat.spirv;
 			entry_point = "main";
 		}
 		else if (backend_formats & GpuShaderFormat.msl)
 		{
-			path_to_shader = "./shader/build/MSL/";
+			path_to_shader = buildPath(shader_dir, build_dir, msl_dir);
 			shader_ext = ".msl";
 			frontend_format = GpuShaderFormat.msl;
 			entry_point = "main0";
 		}
 		else if (backend_formats & GpuShaderFormat.dxil)
 		{
-			path_to_shader = "./shader/build/DXIL/";
+			path_to_shader = buildPath(shader_dir, build_dir, dxil_dir);
 			shader_ext = ".dxil";
 			frontend_format = GpuShaderFormat.dxil;
 			entry_point = "main";
-			/+switch (file_name.extension)
-			{
-			case ".vert":
-				entry_point = "VSMain";
-				break;
-			case ".frag":
-				entry_point = "PSMain";
-				break;
-			default:
-				break;
-			}+/
 		}
 		else
 		{
 			enforce(false, "unrecognized backend shader format");
 		}
-		shader_uri = path_to_shader ~ "/" ~ file_name ~ shader_ext;
+		shader_uri = buildPath(path_to_shader, file_name ~ shader_ext);
 
 		switch (file_name.extension)
 		{
@@ -163,8 +172,7 @@ struct ShaderFile
 		default:
 			throw new Exception("cannot set shader_stage");
 		}
-		code = read_shader_binary(shader_uri);
-		return;
+		return shader_uri;
 	}
 
 	protected ubyte[] read_shader_binary(string shader_uri) @trusted
